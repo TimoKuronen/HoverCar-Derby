@@ -73,22 +73,17 @@ public class PlayerSpawnManager : IDisposable
         }
     }
     /// <summary>
-    /// Handles car respawn by finding a spawn point away from other players and teleporting.
+    /// Handles car respawn by teleporting to the spawn point farthest from the other cars.
     /// </summary>
     private void HandleCarRespawn(CarManager obj, System.Action onTeleportComplete)
     {
-        NetworkObject otherPlayer = null;
-        if (obj.PlayerController.IsBot)
-        {
-            var allPlayers = gameManager.PlayerTracker.GetAllPlayers();
-            otherPlayer = allPlayers.FirstOrDefault(p => p != obj.PlayerController.NetworkObject);
-        }
-        else
-        {
-            otherPlayer = gameManager.PlayerTracker.GetOtherPlayerByID(obj.PlayerController.OwnerClientId);
-        }
+        NetworkObject respawning = obj.PlayerController.NetworkObject;
+        var otherPositions = gameManager.PlayerTracker.GetAllPlayers()
+            .Where(player => player != null && player != respawning)
+            .Select(player => player.transform.position)
+            .ToList();
 
-        var spawnData = spawnPointService.GetRandomUnusedSpawnPoint(otherPlayer);
+        var spawnData = spawnPointService.ReassignFarthestSpawnPoint(respawning, otherPositions);
 
         ulong clientId = obj.PlayerController.IsBot ? obj.PlayerController.NetworkObjectId : obj.PlayerController.OwnerClientId;
         CoroutineMonoBehavior.Instance.StartCoroutine(TeleportAfterSpawn(

@@ -13,7 +13,8 @@ Assets/Limekicker/
 │   ├── GameFlow/           Match orchestration, score, timer, pause
 │   ├── Networking/         Connection, host/client/server, UGS services
 │   ├── Player/             Movement, controller, bots, spawn, input, server movement guard
-│   │   └── Authority/      Movement rules (own assembly)
+│   │   ├── Authority/      Movement rules (own assembly)
+│   │   └── Spawning/       Respawn point selection (own assembly)
 │   ├── Car/                Car lifecycle, colors, hover physics
 │   ├── DamageSystem/       Collisions, health, VFX, damage numbers
 │   │   └── Decision/       Damage, deduplication and score rules (own assembly)
@@ -114,7 +115,7 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 |----------|------------|
 | Host / join | `MainMenuView` / `MainMenuPresenter` → `NetworkSession` → Host/Client game managers |
 | Session browser | `LobbiesView` / `LobbiesPresenter` → `NetworkSession` |
-| Player spawn | `PlayerSpawnManager` |
+| Player spawn | `PlayerSpawnManager`; respawn point choice in `SpawnSelection` (`Limekicker.Spawning` assembly) |
 | Movement check | `ServerMovementGuard`; rules in `MovementRules` and `MovementViolationLog` (`Limekicker.MovementAuthority` assembly) |
 | Round start/end | `GameManager` + `MatchTimerDisplaySync` + `GameStates/*` |
 | Pause | `MatchPauseController` via `IGameManager.TogglePause` |

@@ -34,6 +34,8 @@ public class PlayerController : NetworkBehaviour
         NetworkVariableWritePermission.Server
     );
 
+    private int pendingTeleports;
+
     public override void OnNetworkSpawn()
     {
         IsBot = GetComponent<BotPlayerController>() != null;
@@ -117,8 +119,14 @@ public class PlayerController : NetworkBehaviour
         if (!IsOwner)
             return;
 
+        pendingTeleports++;
         StartCoroutine(TeleportToPositionCoroutine(position, rotation));
     }
+
+    /// <summary>
+    /// True on the owner while a server-ordered teleport has not been applied yet.
+    /// </summary>
+    public bool IsTeleportPending => pendingTeleports > 0;
 
     private void Update()
     {
@@ -208,6 +216,8 @@ public class PlayerController : NetworkBehaviour
     private IEnumerator TeleportToPositionCoroutine(Vector3 position, Quaternion rotation)
     {
         yield return new WaitForSeconds(0.05f);
+
+        pendingTeleports--;
 
         if (!IsOwner)
             yield break;

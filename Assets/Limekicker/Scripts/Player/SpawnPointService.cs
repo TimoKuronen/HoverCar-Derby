@@ -75,27 +75,30 @@ public class SpawnPointService
     }
 
     /// <summary>
-    /// Gets the spawn point furthest from the given network object. Returns existing assignment if available.
+    /// Moves a network object's assignment to the spawn point that is clearest of the other cars.
     /// </summary>
-    public SpawnPointData GetFurthestSpawnpoint(NetworkObject networkObject)
+    public SpawnPointData ReassignFarthestSpawnPoint(NetworkObject networkObject, IReadOnlyList<Vector3> otherPositions)
     {
-        int furthestWaypointIndex = -1;
-        float furthestDistance = 0f;
-        for (int i = 0; i < allSpawnPoints.Length; i++)
+        if (allSpawnPoints == null || allSpawnPoints.Length == 0)
         {
-            float distance = Vector3.Distance(allSpawnPoints[i].transform.position, networkObject.transform.position);
-            if (distance > furthestDistance)
-            {
-                furthestDistance = distance;
-                furthestWaypointIndex = i;
-            }
+            Debug.LogError("[SpawnPointService] No spawn points available!");
+            return null;
         }
 
-        return assignedSpawnPoints.ContainsKey(networkObject) ? assignedSpawnPoints[networkObject] : new SpawnPointData
+        var candidates = allSpawnPoints.Select(sp => sp.transform.position).ToArray();
+        var selectedSpawnPoint = allSpawnPoints[SpawnSelection.FarthestIndex(candidates, otherPositions)];
+
+        ReleaseSpawnPoint(networkObject);
+        usedSpawnPoints.Add(selectedSpawnPoint);
+
+        var spawnData = new SpawnPointData
         {
-            SpawnPoint = allSpawnPoints[furthestWaypointIndex],
+            SpawnPoint = selectedSpawnPoint,
             AssignedObject = networkObject
         };
+        assignedSpawnPoints[networkObject] = spawnData;
+
+        return spawnData;
     }
 
     public SpawnPointData GetSpawnPointForObject(NetworkObject networkObject)

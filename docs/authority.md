@@ -54,6 +54,10 @@ Health and score are written only by the server.
 
 The speed, bounds and window rules are plain C# in the `Limekicker.MovementAuthority` assembly (`MovementRules`, `MovementViolationLog`).
 
+## Respawn
+
+The server picks the spawn point farthest from the other cars, repairs the car and tells the owner to finish the respawn: the owner snaps its camera and performs the hop, because it holds authority over the transform.
+
 ## Key files
 
 - `Scripts/Networking/Client/ClientNetworkTransform.cs`

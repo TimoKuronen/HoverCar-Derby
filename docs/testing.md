@@ -1,6 +1,6 @@
 # Testing
 
-Edit-mode tests cover the server-side collision decision logic and the movement checks. The rules are plain C# types in the `Limekicker.DamageDecision` and `Limekicker.MovementAuthority` assemblies with no networking or scene dependencies, so every case runs as a fast NUnit test in `Limekicker.DamageDecision.Tests` and `Limekicker.MovementAuthority.Tests` (`Assets/Limekicker/Tests/EditMode`).
+Edit-mode tests cover the server-side collision decision logic, the movement checks and respawn point selection. The rules are plain C# types in the `Limekicker.DamageDecision`, `Limekicker.MovementAuthority` and `Limekicker.Spawning` assemblies with no networking or scene dependencies, so every case runs as a fast NUnit test in `Limekicker.DamageDecision.Tests`, `Limekicker.MovementAuthority.Tests` and `Limekicker.Spawning.Tests` (`Assets/Limekicker/Tests/EditMode`).
 
 ## What the tests cover
 
@@ -11,3 +11,4 @@ Edit-mode tests cover the server-side collision decision logic and the movement 
 | `ScoreLedger` | Participants register once without resetting points. Awards accumulate and unknown ids are rejected. Ranking is highest first. Dealt damage rounds to points; non-positive damage and attacker-less damage (`ulong.MaxValue`) score nothing. The dedup and ledger tests together show a single collision awarding points once. |
 | `MovementRules` | Horizontal speed at the cap is accepted and above it is too fast, including a teleport across the arena. Vertical movement is not speed limited. A position outside the play volume, horizontally or vertically, is out of bounds, and out of bounds wins over speed. Without a play volume only speed is checked, and a non-positive time step is accepted. |
 | `MovementViolationLog` | Violations trigger only when the limit is reached inside the time window; entries older than the window or from before a clock restart are dropped. |
+| `SpawnSelection` | The point farthest from its nearest other car wins, including a clear point between cars. Without other cars the first point is chosen, and without candidates the result is -1. |
