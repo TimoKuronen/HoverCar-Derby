@@ -12,8 +12,8 @@ public class CarManager : NetworkBehaviour
     [field: SerializeField] public CarData CarData { get; private set; }
 
     [Header("Respawn Settings")]
-    [SerializeField] private float hopHeight = 3f;
-    [SerializeField] private float hopDuration = 1f;
+    [SerializeField] private float hopHeight = 1f;
+    [SerializeField] private float hopDuration = 0.5f;
 
     private HoverCarControl hoverCarControl;
     private CarVFX carVFX;
@@ -142,11 +142,6 @@ public class CarManager : NetworkBehaviour
 
         yield return new WaitForSeconds(0.1f);
 
-        if (IsOwner)
-        {
-            EventBus<PlayerTeleportedEvent>.Raise(new PlayerTeleportedEvent { NetworkObject = NetworkObject });
-        }
-
         DamageManager.Repair(100f);
 
         if (carVFX != null)
@@ -154,7 +149,25 @@ public class CarManager : NetworkBehaviour
             carVFX.StopFireEffect();
         }
 
-        yield return StartCoroutine(HopCarIntoAir());
+        CompleteRespawnRpc();
+    }
+
+    /// <summary>
+    /// The owner moves its own car, so the camera snap and the hop run there.
+    /// </summary>
+    [Rpc(SendTo.Owner)]
+    private void CompleteRespawnRpc()
+    {
+        StartCoroutine(SnapCameraAndHop());
+    }
+
+    private IEnumerator SnapCameraAndHop()
+    {
+        yield return new WaitUntil(() => !PlayerController.IsTeleportPending);
+
+        EventBus<PlayerTeleportedEvent>.Raise(new PlayerTeleportedEvent { NetworkObject = NetworkObject });
+
+        yield return HopCarIntoAir();
     }
 
     private IEnumerator HopCarIntoAir()
