@@ -123,7 +123,7 @@ public class HoverCarMover : NetworkBehaviour
         if (Mathf.Abs(currentTurn) > 0.01f)
             rig.AddTorque(Vector3.up * currentTurn, ForceMode.Acceleration);
 
-        if (rig.linearVelocity.magnitude > maxSpeed)
+        if (rig.linearVelocity.magnitude > SpeedCap)
             rig.linearVelocity = SpeedCap * rig.linearVelocity.normalized;
     }
 }
