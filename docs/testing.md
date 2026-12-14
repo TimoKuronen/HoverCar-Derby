@@ -1,6 +1,6 @@
 # Testing
 
-Edit-mode tests cover the server-side collision decision logic, the movement checks, respawn point selection and car stats. The rules are plain C# types in the `Limekicker.DamageDecision`, `Limekicker.MovementAuthority`, `Limekicker.Spawning` and `Limekicker.CarStats` assemblies with no networking or scene dependencies, so every case runs as a fast NUnit test in `Limekicker.DamageDecision.Tests`, `Limekicker.MovementAuthority.Tests`, `Limekicker.Spawning.Tests` and `Limekicker.CarStats.Tests` (`Assets/Limekicker/Tests/EditMode`).
+Edit-mode tests cover the server-side collision decision logic, the movement checks, respawn point selection, car stats and sign-in retries. The rules are plain C# types in the `Limekicker.DamageDecision`, `Limekicker.MovementAuthority`, `Limekicker.Spawning`, `Limekicker.CarStats` and `Limekicker.SignIn` assemblies with no networking or scene dependencies, so every case runs as a fast NUnit test in `Limekicker.DamageDecision.Tests`, `Limekicker.MovementAuthority.Tests`, `Limekicker.Spawning.Tests`, `Limekicker.CarStats.Tests` and `Limekicker.SignIn.Tests` (`Assets/Limekicker/Tests/EditMode`).
 
 ## What the tests cover
 
@@ -13,3 +13,4 @@ Edit-mode tests cover the server-side collision decision logic, the movement che
 | `MovementViolationLog` | Violations trigger only when the limit is reached inside the time window; entries older than the window or from before a clock restart are dropped. |
 | `SpawnSelection` | The point farthest from its nearest other car wins, including a clear point between cars. Without other cars the first point is chosen, and without candidates the result is -1. |
 | `CarStatRules` | Each acceleration and top speed point adds 5 percent, each endurance point 10 percent. |
+| `SignInRetry` | Transient failures are retried until success or until the tries run out, a rejection stops at once, and the result is a timeout only when the last failure was one. |

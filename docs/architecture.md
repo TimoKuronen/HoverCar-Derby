@@ -12,6 +12,7 @@ Assets/Limekicker/
 ├── Scripts/
 │   ├── GameFlow/           Match orchestration, score, timer, pause
 │   ├── Networking/         Connection, host/client/server, UGS services
+│   │   └── Client/SignIn/  Sign-in retry policy (own assembly)
 │   ├── Player/             Movement, controller, bots, spawn, input, server movement guard
 │   │   ├── Authority/      Movement rules (own assembly)
 │   │   └── Spawning/       Respawn point selection (own assembly)

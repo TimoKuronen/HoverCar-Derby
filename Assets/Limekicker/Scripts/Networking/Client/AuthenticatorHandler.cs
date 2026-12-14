@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
@@ -11,7 +12,7 @@ public static class AuthenticatorHandler
     public static AuthenticatorState AuthenticatorState { get; private set; } = AuthenticatorState.NotAuthenticated;
 
     /// <summary>Performs anonymous authentication with Unity Services. Retries up to maxTries times.</summary>
-    public static async Task<AuthenticatorState> DoAuthentication(int maxTries = 5)
+    public static async Task<AuthenticatorState> DoAuthentication(int maxTries = 2)
     {
         if (AuthenticatorState == AuthenticatorState.Authenticated)
         {
@@ -49,7 +50,7 @@ public static class AuthenticatorHandler
         {
             AuthenticationService.Instance.SwitchProfile(DevPlayerIdentity.GetAuthProfileName());
         }
-        catch (System.Exception e)
+        catch (Exception e)
         {
             Debug.LogWarning($"[AuthenticatorHandler] Failed to switch virtual player auth profile: {e.Message}");
         }
@@ -69,40 +70,39 @@ public static class AuthenticatorHandler
     /// <summary>Attempts anonymous sign-in with retry logic.</summary>
     private static async Task SignInAnonymouslyAsync(int maxTries)
     {
-        int tries = 0;
-        while (AuthenticatorState == AuthenticatorState.Authenticating && tries < maxTries)
+        SignInRetry.Outcome outcome = await SignInRetry.RunAsync(
+            TrySignInAsync, ClassifyFailure, () => Task.Delay(1000), maxTries);
+
+        AuthenticatorState = outcome switch
         {
-            try
-            {
-                await AuthenticationService.Instance.SignInAnonymouslyAsync();
-
-                if (AuthenticationService.Instance.IsSignedIn && AuthenticationService.Instance.IsAuthorized)
-                {
-                    AuthenticatorState = AuthenticatorState.Authenticated;
-                    break;
-                }
-            }
-            catch (AuthenticationException authException)
-            {
-                Debug.LogError($"Authentication failed: {authException.Message}");
-                AuthenticatorState = AuthenticatorState.Error;
-                break;
-            }
-            catch (RequestFailedException requestException)
-            {
-                Debug.LogError($"Request failed: {requestException.Message}");
-                AuthenticatorState = AuthenticatorState.Error;
-            }
-
-            tries++;
-            await Task.Delay(1000);
-        }
+            SignInRetry.Outcome.SignedIn => AuthenticatorState.Authenticated,
+            SignInRetry.Outcome.TimedOut => AuthenticatorState.Timeout,
+            _ => AuthenticatorState.Error
+        };
 
         if (AuthenticatorState != AuthenticatorState.Authenticated)
+            Debug.LogError($"Sign-in failed: {AuthenticatorState}.");
+    }
+
+    private static async Task<bool> TrySignInAsync()
+    {
+        await AuthenticationService.Instance.SignInAnonymouslyAsync();
+
+        return AuthenticationService.Instance.IsSignedIn && AuthenticationService.Instance.IsAuthorized;
+    }
+
+    private static SignInRetry.Failure ClassifyFailure(Exception exception)
+    {
+        Debug.LogWarning($"[AuthenticatorHandler] Sign-in attempt failed: {exception.Message}");
+
+        // AuthenticationException derives from RequestFailedException, so it is matched first.
+        return exception switch
         {
-            AuthenticatorState = AuthenticatorState.Timeout;
-            Debug.LogError("Authentication timed out after maximum retries.");
-        }
+            AuthenticationException => SignInRetry.Failure.Rejected,
+            RequestFailedException { ErrorCode: CommonErrorCodes.Timeout } => SignInRetry.Failure.TimedOut,
+            RequestFailedException => SignInRetry.Failure.Transient,
+            _ => SignInRetry.Failure.Rejected
+        };
     }
 }
 
