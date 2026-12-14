@@ -16,6 +16,7 @@ Assets/Limekicker/
 │   │   ├── Authority/      Movement rules (own assembly)
 │   │   └── Spawning/       Respawn point selection (own assembly)
 │   ├── Car/                Car lifecycle, colors, hover physics
+│   │   └── Stats/          Car stat multipliers (own assembly)
 │   ├── DamageSystem/       Collisions, health, VFX, damage numbers
 │   │   └── Decision/       Damage, deduplication and score rules (own assembly)
 │   ├── Collectibles/       Pickups and spawner (spawns on ground inside the map bounds)

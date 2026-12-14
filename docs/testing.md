@@ -1,6 +1,6 @@
 # Testing
 
-Edit-mode tests cover the server-side collision decision logic, the movement checks and respawn point selection. The rules are plain C# types in the `Limekicker.DamageDecision`, `Limekicker.MovementAuthority` and `Limekicker.Spawning` assemblies with no networking or scene dependencies, so every case runs as a fast NUnit test in `Limekicker.DamageDecision.Tests`, `Limekicker.MovementAuthority.Tests` and `Limekicker.Spawning.Tests` (`Assets/Limekicker/Tests/EditMode`).
+Edit-mode tests cover the server-side collision decision logic, the movement checks, respawn point selection and car stats. The rules are plain C# types in the `Limekicker.DamageDecision`, `Limekicker.MovementAuthority`, `Limekicker.Spawning` and `Limekicker.CarStats` assemblies with no networking or scene dependencies, so every case runs as a fast NUnit test in `Limekicker.DamageDecision.Tests`, `Limekicker.MovementAuthority.Tests`, `Limekicker.Spawning.Tests` and `Limekicker.CarStats.Tests` (`Assets/Limekicker/Tests/EditMode`).
 
 ## What the tests cover
 
@@ -12,3 +12,4 @@ Edit-mode tests cover the server-side collision decision logic, the movement che
 | `MovementRules` | Horizontal speed at the cap is accepted and above it is too fast, including a teleport across the arena. Vertical movement is not speed limited. A position outside the play volume, horizontally or vertically, is out of bounds, and out of bounds wins over speed. Without a play volume only speed is checked, and a non-positive time step is accepted. |
 | `MovementViolationLog` | Violations trigger only when the limit is reached inside the time window; entries older than the window or from before a clock restart are dropped. |
 | `SpawnSelection` | The point farthest from its nearest other car wins, including a clear point between cars. Without other cars the first point is chosen, and without candidates the result is -1. |
+| `CarStatRules` | Each acceleration and top speed point adds 5 percent, each endurance point 10 percent. |

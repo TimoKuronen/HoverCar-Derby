@@ -12,17 +12,17 @@ public class CarData : ScriptableObject
 
     public float GetAccelerationMultiplier()
     {
-        return 1 + (acceleration / 20);
+        return CarStatRules.AccelerationMultiplier(acceleration);
     }
 
     public float GetMaxSpeedMultiplier()
     {
-        return 1 + (maxSpeed / 20);
+        return CarStatRules.MaxSpeedMultiplier(maxSpeed);
     }
 
     public float GetEnduranceMultiplier()
     {
-        return 1 + (endurance / 10);
+        return CarStatRules.EnduranceMultiplier(endurance);
     }
 
 #if UNITY_EDITOR
