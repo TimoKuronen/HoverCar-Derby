@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -13,7 +12,7 @@ public class VFXImpactPool : MonoBehaviour
     [SerializeField] private int poolSize = 10;
     [SerializeField] private bool preWarmOnStart = true;
 
-    private Queue<ParticleSystem> pool = new Queue<ParticleSystem>();
+    private InstancePool<ParticleSystem> pool;
     private static VFXImpactPool instance;
 
     void Awake()
@@ -64,7 +63,7 @@ public class VFXImpactPool : MonoBehaviour
     /// </summary>
     public ParticleSystem GetImpactEffect()
     {
-        ParticleSystem ps = pool.Count > 0 ? pool.Dequeue() : CreateNewInstance();
+        ParticleSystem ps = pool.Take();
         ps.gameObject.SetActive(true);
         return ps;
     }
@@ -80,7 +79,7 @@ public class VFXImpactPool : MonoBehaviour
         ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         ps.Clear();
         ps.gameObject.SetActive(false);
-        pool.Enqueue(ps);
+        pool.Return(ps);
     }
 
     /// <summary>
@@ -96,6 +95,8 @@ public class VFXImpactPool : MonoBehaviour
 
     private void InitializePool()
     {
+        pool = new InstancePool<ParticleSystem>(CreateNewInstance);
+
         if (impactEffectPrefab == null)
         {
             Debug.LogError("[VFXImpactPool] Impact effect prefab is not assigned!");
@@ -103,38 +104,34 @@ public class VFXImpactPool : MonoBehaviour
             return;
         }
 
-        for (int i = 0; i < poolSize; i++)
-        {
-            CreateNewInstance();
-        }
+        pool.Prewarm(poolSize);
     }
 
     private ParticleSystem CreateNewInstance()
     {
         ParticleSystem ps = Instantiate(impactEffectPrefab, transform);
         ps.gameObject.SetActive(false);
-        pool.Enqueue(ps);
 
         return ps;
     }
 
     private void PreWarmPool()
     {
-        if (pool.Count == 0)
+        if (pool.IdleCount == 0)
         {
             Debug.LogWarning("[VFXImpactPool] Pool is empty, cannot pre-warm.");
             return;
         }
 
-        ParticleSystem warmup = pool.Dequeue();
+        ParticleSystem warmup = pool.Take();
         warmup.gameObject.SetActive(true);
         warmup.Play();
         warmup.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         warmup.Clear();
         warmup.gameObject.SetActive(false);
-        pool.Enqueue(warmup);
+        pool.Return(warmup);
 
-        Debug.Log($"[VFXImpactPool] Pre-warmed impact effect pool. Pool size: {pool.Count}");
+        Debug.Log($"[VFXImpactPool] Pre-warmed impact effect pool. Pool size: {pool.IdleCount}");
     }
 
     private IEnumerator ReturnToPoolCoroutine(ParticleSystem ps, float delay)
