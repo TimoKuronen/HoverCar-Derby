@@ -19,7 +19,8 @@ Assets/Limekicker/
 │   ├── Car/                Car lifecycle, colors, hover physics
 │   │   └── Stats/          Car stat multipliers (own assembly)
 │   ├── DamageSystem/       Collisions, health, VFX, damage numbers
-│   │   └── Decision/       Damage, deduplication and score rules (own assembly)
+│   │   ├── Decision/       Damage, deduplication and score rules (own assembly)
+│   │   └── Pooling/        Instance reuse for impact effects and damage numbers (own assembly)
 │   ├── Collectibles/       Pickups and spawner (spawns on ground inside the map bounds)
 │   ├── Map/                MapData: play area size and ground height band
 │   ├── GameStates/         Cinematic, countdown, play, completion, IGameState

@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
@@ -34,7 +33,7 @@ public class DamageNumberPool : MonoBehaviour
     [SerializeField] private Color defaultColor = Color.red;
     [SerializeField] private ShowMode visibility = ShowMode.AttackerOnly;
 
-    private readonly Queue<TextMeshProUGUI> pool = new();
+    private InstancePool<TextMeshProUGUI> pool;
     private Camera cam;
     private static DamageNumberPool instance;
 
@@ -80,15 +79,14 @@ public class DamageNumberPool : MonoBehaviour
             enabled = false;
         }
 
-        for (int i = 0; i < poolSize; i++)
-            CreateInstance();
+        pool = new InstancePool<TextMeshProUGUI>(CreateInstance);
+        pool.Prewarm(poolSize);
     }
 
     private TextMeshProUGUI CreateInstance()
     {
         var inst = Instantiate(damageNumberPrefab, targetCanvas.transform);
         inst.gameObject.SetActive(false);
-        pool.Enqueue(inst);
 
         return inst;
     }
@@ -105,7 +103,7 @@ public class DamageNumberPool : MonoBehaviour
         if (!ShouldShowDamage(attackerClientId, victimClientId))
             return;
 
-        var text = pool.Count > 0 ? pool.Dequeue() : CreateInstance();
+        var text = pool.Take();
         text.text = Mathf.RoundToInt(amount).ToString();
         text.color = defaultColor;
 
@@ -114,7 +112,7 @@ public class DamageNumberPool : MonoBehaviour
         // Check if position is behind camera
         if (screenPos.z < 0)
         {
-            pool.Enqueue(text);
+            pool.Return(text);
             return;
         }
 
@@ -188,7 +186,7 @@ public class DamageNumberPool : MonoBehaviour
         }
 
         text.gameObject.SetActive(false);
-        pool.Enqueue(text);
+        pool.Return(text);
     }
     void OnDestroy()
     {
