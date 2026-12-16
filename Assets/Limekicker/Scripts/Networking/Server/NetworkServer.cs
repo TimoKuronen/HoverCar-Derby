@@ -39,33 +39,32 @@ public class NetworkServer : INetworkServer, IDisposable
         OnUserJoined?.Invoke(userData);
     }
 
-    /// <summary>Approves client connections. Extracts UserData from payload and maps clientId to authId.</summary>
+    /// <summary>Approves the host's own connection, and client connections whose payload passes JoinApproval. Maps clientId to authId.</summary>
     private void ApprovalCheck(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
     {
-        if (request.Payload == null || request.Payload.Length == 0)
+        response.CreatePlayerObject = false;
+
+        if (request.ClientNetworkId == NetworkManager.ServerClientId)
         {
-            Debug.Log("[NetworkServer] Approved host connection with no payload.");
             response.Approved = true;
-            response.CreatePlayerObject = false;
             return;
         }
 
-        string payload = System.Text.Encoding.UTF8.GetString(request.Payload);
-        UserData userData = JsonUtility.FromJson<UserData>(payload);
+        JoinApproval.Decision decision = JoinApproval.Evaluate(request.Payload, authIdToUserData.ContainsKey);
 
-        if (userData == null)
+        if (!decision.Approved)
         {
-            Debug.LogWarning("[NetworkServer] Invalid userData payload; approving without player object.");
-            response.Approved = true;
-            response.CreatePlayerObject = false;
+            Debug.LogWarning($"[NetworkServer] Rejected connection (Client ID: {request.ClientNetworkId}): {decision.Reason}");
+            response.Approved = false;
+            response.Reason = decision.Reason;
             return;
         }
 
+        UserData userData = decision.User;
         clientIdToAuth[request.ClientNetworkId] = userData.userAuthId;
         authIdToUserData[userData.userAuthId] = userData;
         Debug.Log($"[NetworkServer] Approved connection for {userData.userName} (Client ID: {request.ClientNetworkId})");
         response.Approved = true;
-        response.CreatePlayerObject = false;
     }
 
     /// <summary>Sets up disconnect callback when server becomes ready.</summary>

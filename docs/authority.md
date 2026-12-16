@@ -10,6 +10,7 @@ Authority assigns each piece of state to either the **server** (referee) or the 
 | Bot movement | Server | No human owner; server drives bot input |
 | Collisions / damage | Server, from its own contact or an owner report | `ServerPhysicsCollisionHandler`; health via NetworkVariable |
 | Score | Server | `ScoreManager` from `DamageDealtEvent` / collectibles |
+| Join approval | Server | `NetworkServer.ApprovalCheck` applies `JoinApproval`: a client needs a well-formed payload and an auth id no connected player holds. The auth id is the one the client declares |
 | Match phases / timer | Server | `GameManager` NetworkVariables + server coroutine |
 | Collectible consumption | Server | Server marks processed; clients observe |
 | VFX / audio | Presentation | EventBus / ClientRpc — not gameplay-authoritative |

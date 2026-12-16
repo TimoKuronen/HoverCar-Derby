@@ -15,7 +15,7 @@ Unity multiplayer arena prototype exploring Netcode for GameObjects (NGO), Unity
 - Player spawning and ownership patterns with Netcode for GameObjects
 - Match state machine: cinematic intro, countdown, play, pause, race end
 - Hybrid authority: client-owned movement checked by the server for speed and position, server-owned combat and scoring
-- Edit-mode tests for collision damage, scoring, movement rules, respawn point selection, car stats, sign-in retries and instance pooling
+- Edit-mode tests for collision damage, scoring, movement rules, respawn point selection, car stats, sign-in retries, instance pooling and join approval
 - UGS Auth and Sessions behind a `NetworkSession` facade
 - VContainer DI scopes, EventBus hooks, presenter/view UI on main menu and play HUD
 
