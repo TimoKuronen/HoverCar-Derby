@@ -208,9 +208,10 @@ public class ClientGameManager : IDisposable
         if (clientId != 0 && clientId != NetworkManager.Singleton.LocalClientId)
             return;
 
+        string reason = NetworkManager.Singleton.DisconnectReason;
         SessionNotifications.Warn(
-            "Disconnected from host.",
-            $"[ClientGameManager] Disconnected from host. clientId={clientId}, localClientId={NetworkManager.Singleton.LocalClientId}");
+            string.IsNullOrEmpty(reason) ? "Disconnected from host." : $"Disconnected from host: {reason}",
+            $"[ClientGameManager] Disconnected from host. clientId={clientId}, localClientId={NetworkManager.Singleton.LocalClientId}, reason={reason}");
 
         await sessionService.CloseAsync();
     }
