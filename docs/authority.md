@@ -28,11 +28,12 @@ Derby scoring needs trust. Driving needs responsiveness.
 ## Server path (damage)
 
 1. A car contact reaches the server either from its own physics callback or from the owning client through `ReportCollisionServerRpc`.
-2. A pair cooldown (`CollisionDeduplicator`) processes one physical hit once.
-3. `CollisionDamageCalculator` computes damage on the server. For an owner report, the impact force, contact data and both speeds are the values the owner measured.
-4. Server applies damage (NetworkVariable health).
-5. Server raises `DamageDealtEvent`.
-6. `ScoreManager` awards points; HUD updates via presenters.
+2. An owner report passes `CollisionReportRules` first. Its numbers must be finite, both speeds within the cars' cap (`HoverCarMover.SpeedCap`, scaled by a tolerance), and the impact no larger than the speeds explain. The contact point must lie near both cars as the server sees them, and the contact normal must be unit length and face the other car. The push direction is not reported; the server derives it from the two car positions. A rejected report is logged and dropped.
+3. A pair cooldown (`CollisionDeduplicator`) processes one physical hit once.
+4. `CollisionDamageCalculator` computes damage on the server.
+5. Server applies damage (NetworkVariable health).
+6. Server raises `DamageDealtEvent`.
+7. `ScoreManager` awards points; HUD updates via presenters.
 
 Health and score are written only by the server.
 
@@ -67,6 +68,7 @@ The server picks the spawn point farthest from the other cars, repairs the car a
 - `Scripts/Player/Authority/MovementRules.cs`
 - `Scripts/DamageSystem/ServerPhysicsCollisionHandler.cs`
 - `Scripts/DamageSystem/Decision/CollisionDamageCalculator.cs`
+- `Scripts/DamageSystem/Decision/CollisionReportRules.cs`
 - `Scripts/DamageSystem/CarDamageManager.cs`
 - `Scripts/GameFlow/ScoreManager.cs`
 - `Scripts/GameFlow/GameManager.cs`

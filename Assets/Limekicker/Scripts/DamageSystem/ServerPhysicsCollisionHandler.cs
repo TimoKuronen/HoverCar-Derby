@@ -23,6 +23,17 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
     [Header("Collision Cooldown")]
     [SerializeField] private float collisionCooldown = 0.5f;
 
+    [Header("Owner Report Checks")]
+    [Tooltip("Multiplier on the cars' speed cap to absorb collision impulses.")]
+    [SerializeField] private float reportSpeedTolerance = 1.5f;
+    [Tooltip("Multiplier on the reported speeds that bounds the reported impact.")]
+    [SerializeField] private float reportImpactSpeedFactor = 1.25f;
+    [SerializeField] private float reportImpactSlack = 3f;
+    [Tooltip("Replicated positions lag the owner, so these distances include that slack.")]
+    [SerializeField] private float reportMaxCarSeparation = 12f;
+    [SerializeField] private float reportMaxContactDistance = 10f;
+    [SerializeField] private float reportMinNormalAlignment = 0.1f;
+
     private Rigidbody rb;
     private PlayerController playerController;
     private CarDamageManager damageManager;
@@ -117,7 +128,6 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
             otherPlayer.NetworkObjectId,
             impactForce,
             collision.contacts[0].point,
-            (otherPlayer.transform.position - transform.position).normalized,
             collision.contacts[0].normal,
             PreStepSpeed,
             GetPreStepSpeed(otherPlayer));
@@ -125,22 +135,33 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
         lastCollisionTime = Time.time;
     }
 
+    /// <summary>
+    /// Takes the owner's observation of a collision. The push direction is not part of the report; the server
+    /// derives it from the replicated positions, and every other value must agree with them.
+    /// </summary>
     [ServerRpc]
     private void ReportCollisionServerRpc(
         ulong otherNetworkObjectId,
         float impactForce,
         Vector3 contactPoint,
-        Vector3 direction,
         Vector3 hitNormal,
         float reporterSpeed,
         float reportedOtherSpeed)
     {
+        if (otherNetworkObjectId == NetworkObjectId)
+            return;
+
         if (!NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(otherNetworkObjectId, out NetworkObject otherNetObj))
             return;
 
         PlayerController otherPlayer = otherNetObj.GetComponent<PlayerController>();
         if (otherPlayer == null)
             return;
+
+        if (!IsReportPlausible(otherPlayer, impactForce, contactPoint, hitNormal, reporterSpeed, reportedOtherSpeed))
+            return;
+
+        Vector3 direction = (otherPlayer.transform.position - transform.position).normalized;
 
         GetCollisionIds(otherPlayer, out _, out _, out ulong collisionKey);
 
@@ -184,6 +205,48 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
 
         recentCollisions.Register(collisionKey, Time.time, collisionCooldown);
         return true;
+    }
+
+    private bool IsReportPlausible(
+        PlayerController otherPlayer,
+        float impactForce,
+        Vector3 contactPoint,
+        Vector3 hitNormal,
+        float reporterSpeed,
+        float reportedOtherSpeed)
+    {
+        float speedCap = 0f;
+        if (TryGetComponent(out HoverCarMover reporterMover))
+            speedCap = reporterMover.SpeedCap;
+        if (otherPlayer.TryGetComponent(out HoverCarMover otherMover))
+            speedCap = Mathf.Max(speedCap, otherMover.SpeedCap);
+
+        CollisionReportVerdict verdict = CollisionReportRules.Evaluate(
+            new CollisionReport
+            {
+                ImpactForce = impactForce,
+                ContactPoint = contactPoint,
+                HitNormal = hitNormal,
+                ReporterSpeed = reporterSpeed,
+                OtherSpeed = reportedOtherSpeed
+            },
+            new CollisionReportLimits
+            {
+                ReporterPosition = transform.position,
+                OtherPosition = otherPlayer.transform.position,
+                MaxSpeed = speedCap * reportSpeedTolerance,
+                ImpactSpeedFactor = reportImpactSpeedFactor,
+                ImpactSlack = reportImpactSlack,
+                MaxCarSeparation = reportMaxCarSeparation,
+                MaxContactDistance = reportMaxContactDistance,
+                MinNormalAlignment = reportMinNormalAlignment
+            });
+
+        if (verdict == CollisionReportVerdict.Accepted)
+            return true;
+
+        Debug.LogWarning($"[ServerPhysicsCollisionHandler] Client {OwnerClientId} collision report rejected ({verdict}).");
+        return false;
     }
 
     /// <summary>
