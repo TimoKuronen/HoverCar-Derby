@@ -20,6 +20,7 @@ public class GameLifetimeScope : LifetimeScope
         builder.RegisterEntryPoint<PlayerSpawnManager>(Lifetime.Scoped);
         builder.RegisterEntryPoint<GameUiPresenterBootstrap>(Lifetime.Scoped);
         builder.RegisterComponentInHierarchy<GasButton>();
+        builder.RegisterComponentInHierarchy<BrakeButton>();
         builder.RegisterComponentInHierarchy<CollectibleSpawner>();
         builder.RegisterBuildCallback(resolver => resolver.Resolve<CollectibleSpawner>());
     }

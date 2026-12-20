@@ -3,37 +3,29 @@ using UnityEngine;
 using VContainer;
 
 /// <summary>
-/// Applies thrust and turn forces from input to the hover car rigidbody.
+/// Applies thrust, brake, reverse and turn forces from input to the hover car rigidbody.
 /// </summary>
 public class HoverCarMover : NetworkBehaviour
 {
+    private const float ReverseEngageSpeed = 0.5f;
+
     [Header("References")]
     [SerializeField] private Rigidbody rig;
     [SerializeField] private CarManager carManager;
-
-    [Header("Movement")]
-    [SerializeField] private float forwardAcceleration = 30f;
-    [SerializeField] private float throttleRampSeconds = 1.5f;
-    [Tooltip("Share of full thrust (vertical) over the share of the ramp time the gas has been held (horizontal).")]
-    [SerializeField] private AnimationCurve throttleCurve = new AnimationCurve(
-        new Keyframe(0f, 0f, 0f, 3f),
-        new Keyframe(1f, 1f, 0f, 0f));
-    [SerializeField] private float turnStrength = 10f;
-    [SerializeField] private float maxSpeed = 40f;
-    [SerializeField] private float maxAngularVelocity = 60f;
 
     /// <summary>
     /// Speed the mover clamps to; the server uses it as the basis for its owner movement check.
     /// </summary>
     public float SpeedCap =>
         carManager != null && carManager.CarData != null
-            ? carManager.CarData.GetMaxSpeedMultiplier() * maxSpeed
-            : maxSpeed;
+            ? carManager.CarData.GetMaxSpeedMultiplier() * carManager.CarData.TopSpeed
+            : float.PositiveInfinity;
 
     private IInputService inputService;
     private EventBinding<GameStateChangeEvent> gameStateChangeEvent;
 
     private float throttleHeld;
+    private float reverseWaited;
     private float currentThrust;
     private float currentTurn;
     private bool isReady;
@@ -115,7 +107,7 @@ public class HoverCarMover : NetworkBehaviour
         if (rig == null || carManager == null || carManager.CarData == null)
             return;
 
-        rig.maxAngularVelocity = maxAngularVelocity;
+        rig.maxAngularVelocity = carManager.CarData.MaxAngularVelocity;
         ApplyMovement();
     }
 
@@ -127,19 +119,57 @@ public class HoverCarMover : NetworkBehaviour
             return;
         }
 
-        // Thrust builds up while the gas is held and drops the moment it is released.
-        throttleHeld = inputService.IsGasPressed
-            ? Mathf.MoveTowards(throttleHeld, 1f, Time.fixedDeltaTime / Mathf.Max(throttleRampSeconds, Time.fixedDeltaTime))
-            : 0f;
-        currentThrust = inputService.IsGasPressed ? throttleCurve.Evaluate(throttleHeld) * forwardAcceleration : 0f;
-        if (currentThrust != 0)
-            rig.AddForce(carManager.CarData.GetAccelerationMultiplier() * currentThrust * transform.forward, ForceMode.Acceleration);
+        CarData car = carManager.CarData;
+        if (inputService.IsBrakePressed)
+        {
+            ApplyBrakeOrReverse(car);
+        }
+        else
+        {
+            reverseWaited = 0f;
+            ApplyThrottle(car);
+        }
 
-        currentTurn = inputService.Steering * turnStrength;
+        currentTurn = inputService.Steering * car.TurnStrength;
         if (Mathf.Abs(currentTurn) > 0.01f)
             rig.AddTorque(Vector3.up * currentTurn, ForceMode.Acceleration);
 
         if (rig.linearVelocity.magnitude > SpeedCap)
             rig.linearVelocity = SpeedCap * rig.linearVelocity.normalized;
+    }
+
+    // Brake wins over gas: it slows a car that is rolling forward, then backs it up after a pause at a standstill.
+    private void ApplyBrakeOrReverse(CarData car)
+    {
+        throttleHeld = 0f;
+        currentThrust = 0f;
+
+        float forwardSpeed = Vector3.Dot(rig.linearVelocity, transform.forward);
+        if (forwardSpeed > ReverseEngageSpeed)
+        {
+            reverseWaited = 0f;
+            rig.AddForce(-transform.forward * car.BrakeDeceleration, ForceMode.Acceleration);
+            return;
+        }
+
+        if (reverseWaited < car.ReverseDelaySeconds)
+        {
+            reverseWaited += Time.fixedDeltaTime;
+            return;
+        }
+
+        if (forwardSpeed > -car.MaxReverseSpeed)
+            rig.AddForce(car.GetAccelerationMultiplier() * car.ReverseAcceleration * -transform.forward, ForceMode.Acceleration);
+    }
+
+    private void ApplyThrottle(CarData car)
+    {
+        // Thrust builds up while the gas is held and drops the moment it is released.
+        throttleHeld = inputService.IsGasPressed
+            ? Mathf.MoveTowards(throttleHeld, 1f, Time.fixedDeltaTime / Mathf.Max(car.ThrottleRampSeconds, Time.fixedDeltaTime))
+            : 0f;
+        currentThrust = inputService.IsGasPressed ? car.ThrottleCurve.Evaluate(throttleHeld) * car.ForwardAcceleration : 0f;
+        if (currentThrust != 0)
+            rig.AddForce(car.GetAccelerationMultiplier() * currentThrust * transform.forward, ForceMode.Acceleration);
     }
 }

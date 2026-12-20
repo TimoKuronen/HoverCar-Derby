@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using VContainer.Unity;
 
 /// <summary>
-/// Touch and keyboard input service for steering and gas.
+/// Touch and keyboard input service for steering, gas and brake.
 /// </summary>
 public class TouchInputService : IInputService, ITickable
 {
@@ -12,7 +12,10 @@ public class TouchInputService : IInputService, ITickable
     [SerializeField] private float smoothing = 10f;
     [SerializeField, Range(0f, 1f)] private float steeringScreenRegion = 0.5f; // left half of screen
 
-    private bool gasPressed;
+    private bool gasButtonHeld;
+    private bool gasKeyHeld;
+    private bool brakeButtonHeld;
+    private bool brakeKeyHeld;
     private float currentSteer;
     private float targetSteer;
 
@@ -20,9 +23,11 @@ public class TouchInputService : IInputService, ITickable
     private int activeTouchId = -1;
 
     public float Steering => currentSteer;
-    public bool IsGasPressed => gasPressed;
+    public bool IsGasPressed => gasButtonHeld || gasKeyHeld;
+    public bool IsBrakePressed => brakeButtonHeld || brakeKeyHeld;
 
-    public void SetGasPressed(bool value) => gasPressed = value;
+    public void SetGasPressed(bool value) => gasButtonHeld = value;
+    public void SetBrakePressed(bool value) => brakeButtonHeld = value;
 
     /// <summary>
     /// Updates input handling each frame. Routes to PC or touch input based on platform.
@@ -45,7 +50,8 @@ public class TouchInputService : IInputService, ITickable
 
         if (keyboard != null)
         {
-            gasPressed = keyboard.wKey.isPressed;
+            gasKeyHeld = keyboard.wKey.isPressed;
+            brakeKeyHeld = keyboard.sKey.isPressed;
 
             float steer = 0f;
             if (keyboard.aKey.isPressed) steer -= 1f;
