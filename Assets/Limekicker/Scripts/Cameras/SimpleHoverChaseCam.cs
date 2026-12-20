@@ -3,25 +3,27 @@ using UnityEngine;
 
 /// <summary>
 /// Follow camera for the local player's hover car during countdown and play. Drives the transform of
-/// the race virtual camera it sits on.
+/// the race virtual camera it sits on. The camera trails a damped copy of the car's heading, so the car's
+/// pitch, roll and quick steering corrections do not shake the view, and it never rolls.
 /// </summary>
 public class SimpleHoverChaseCam : MonoBehaviour
 {
     private const float MinSpeedForLead = 2f;
     private const float LeadPerSpeed = 0.1f;
-    private const float TurnSpeedForFullBoost = 2f;
-    private const float SlowestSmoothTime = 0.1f;
-    private const float FastestSmoothTime = 0.03f;
 
     [Header("Settings")]
     [SerializeField] private float distance = 8;
     [SerializeField] private float height = 3;
     [SerializeField] private float rotationSpeed = 5;
+    [SerializeField] private float headingSmoothTime = 0.25f;
+    [SerializeField] private float positionSmoothTime = 0.12f;
     [SerializeField] private float minTiltAngle = 5;
     [SerializeField] private float maxTiltAngle = 15;
     [SerializeField] private float maxSpeedForTilt = 45;
 
     private Vector3 velocity;
+    private float heading;
+    private float headingVelocity;
     private GameManager gameManager;
     private Transform target;
     private Rigidbody targetRigidbody;
@@ -68,9 +70,13 @@ public class SimpleHoverChaseCam : MonoBehaviour
         if (target == null)
             return;
 
-        transform.position = GetDesiredPosition(GetTargetSpeed());
-        transform.rotation = GetDesiredRotation(GetTargetSpeed());
+        float speed = GetTargetSpeed();
+        heading = GetTargetHeading();
+        headingVelocity = 0f;
         velocity = Vector3.zero;
+
+        transform.position = GetDesiredPosition(speed);
+        transform.rotation = Quaternion.Euler(GetDesiredTilt(speed), GetYawToTarget(), 0f);
     }
 
     private void HandleGameStateChange(GameStateChangeEvent @event)
@@ -123,15 +129,15 @@ public class SimpleHoverChaseCam : MonoBehaviour
     private void MoveCamera()
     {
         float speed = GetTargetSpeed();
-        float turnBoost = targetRigidbody != null
-            ? Mathf.Clamp01(targetRigidbody.angularVelocity.magnitude / TurnSpeedForFullBoost)
-            : 0f;
+        heading = Mathf.SmoothDampAngle(heading, GetTargetHeading(), ref headingVelocity, headingSmoothTime);
+        transform.position = Vector3.SmoothDamp(transform.position, GetDesiredPosition(speed), ref velocity, positionSmoothTime);
 
-        float smoothTime = Mathf.Lerp(FastestSmoothTime, SlowestSmoothTime, 1f - turnBoost);
-        transform.position = Vector3.SmoothDamp(transform.position, GetDesiredPosition(speed), ref velocity, smoothTime);
-
-        float rotSpeed = rotationSpeed * (1f + turnBoost * 2f);
-        transform.rotation = Quaternion.Slerp(transform.rotation, GetDesiredRotation(speed), rotSpeed * Time.deltaTime);
+        // Tilt and yaw are blended as separate angles, which keeps roll at zero.
+        float blend = 1f - Mathf.Exp(-rotationSpeed * Time.deltaTime);
+        Vector3 angles = transform.eulerAngles;
+        float tilt = Mathf.LerpAngle(angles.x, GetDesiredTilt(speed), blend);
+        float yaw = Mathf.LerpAngle(angles.y, GetYawToTarget(), blend);
+        transform.rotation = Quaternion.Euler(tilt, yaw, 0f);
     }
 
     private float GetTargetSpeed()
@@ -139,24 +145,35 @@ public class SimpleHoverChaseCam : MonoBehaviour
         return targetRigidbody != null ? targetRigidbody.linearVelocity.magnitude : 0f;
     }
 
+    private float GetTargetHeading()
+    {
+        Vector3 forward = Vector3.ProjectOnPlane(target.forward, Vector3.up);
+
+        // A car pointing straight up or down has no heading; the camera holds the last one.
+        return forward.sqrMagnitude > 0.01f ? Quaternion.LookRotation(forward).eulerAngles.y : heading;
+    }
+
     private Vector3 GetDesiredPosition(float speed)
     {
-        Vector3 position = target.position - target.forward * distance + Vector3.up * height;
+        Vector3 forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
+        Vector3 position = target.position - forward * distance + Vector3.up * height;
 
         if (speed > MinSpeedForLead)
-            position += target.forward * (speed * LeadPerSpeed);
+            position += forward * (speed * LeadPerSpeed);
 
         return position;
     }
 
-    private Quaternion GetDesiredRotation(float speed)
+    private float GetDesiredTilt(float speed)
+    {
+        return Mathf.Lerp(minTiltAngle, maxTiltAngle, Mathf.Clamp01(speed / maxSpeedForTilt));
+    }
+
+    private float GetYawToTarget()
     {
         Vector3 lookDir = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up);
-        float yaw = lookDir.sqrMagnitude > Mathf.Epsilon
+        return lookDir.sqrMagnitude > Mathf.Epsilon
             ? Quaternion.LookRotation(lookDir).eulerAngles.y
             : transform.eulerAngles.y;
-
-        float tilt = Mathf.Lerp(minTiltAngle, maxTiltAngle, Mathf.Clamp01(speed / maxSpeedForTilt));
-        return Quaternion.Euler(tilt, yaw, 0f);
     }
 }

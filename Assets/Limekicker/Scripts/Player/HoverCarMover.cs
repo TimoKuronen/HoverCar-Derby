@@ -13,6 +13,11 @@ public class HoverCarMover : NetworkBehaviour
 
     [Header("Movement")]
     [SerializeField] private float forwardAcceleration = 30f;
+    [SerializeField] private float throttleRampSeconds = 1.5f;
+    [Tooltip("Share of full thrust (vertical) over the share of the ramp time the gas has been held (horizontal).")]
+    [SerializeField] private AnimationCurve throttleCurve = new AnimationCurve(
+        new Keyframe(0f, 0f, 0f, 3f),
+        new Keyframe(1f, 1f, 0f, 0f));
     [SerializeField] private float turnStrength = 10f;
     [SerializeField] private float maxSpeed = 40f;
     [SerializeField] private float maxAngularVelocity = 60f;
@@ -28,6 +33,7 @@ public class HoverCarMover : NetworkBehaviour
     private IInputService inputService;
     private EventBinding<GameStateChangeEvent> gameStateChangeEvent;
 
+    private float throttleHeld;
     private float currentThrust;
     private float currentTurn;
     private bool isReady;
@@ -101,7 +107,10 @@ public class HoverCarMover : NetworkBehaviour
     private void FixedUpdate()
     {
         if ((!IsOwner && !isBot) || !isReady || inputService == null)
+        {
+            throttleHeld = 0f;
             return;
+        }
 
         if (rig == null || carManager == null || carManager.CarData == null)
             return;
@@ -113,9 +122,16 @@ public class HoverCarMover : NetworkBehaviour
     private void ApplyMovement()
     {
         if (carManager.DamageManager != null && carManager.DamageManager.IsDestroyed)
+        {
+            throttleHeld = 0f;
             return;
+        }
 
-        currentThrust = inputService.IsGasPressed ? forwardAcceleration : 0f;
+        // Thrust builds up while the gas is held and drops the moment it is released.
+        throttleHeld = inputService.IsGasPressed
+            ? Mathf.MoveTowards(throttleHeld, 1f, Time.fixedDeltaTime / Mathf.Max(throttleRampSeconds, Time.fixedDeltaTime))
+            : 0f;
+        currentThrust = inputService.IsGasPressed ? throttleCurve.Evaluate(throttleHeld) * forwardAcceleration : 0f;
         if (currentThrust != 0)
             rig.AddForce(carManager.CarData.GetAccelerationMultiplier() * currentThrust * transform.forward, ForceMode.Acceleration);
 
