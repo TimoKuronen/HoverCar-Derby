@@ -4111,7 +4111,7 @@ MonoBehaviour:
   rig: {fileID: 3339160355487100961}
   carManager: {fileID: 2530770372775442587}
   forwardAcceleration: 70
-  turnStrength: 20
+  turnStrength: 15
   maxSpeed: 120
   maxAngularVelocity: 80
 --- !u!114 &6176741447133205457
