@@ -38,7 +38,7 @@ public class ClientGameManager : IDisposable
         {
             userData = new UserData
             {
-                userName = PlayerPrefs.GetString(NameSelector.PlayerNameKey, "!!Missing Name!!"),
+                userName = PlayerPrefs.GetString(ApplicationController.PlayerNameKey, "!!Missing Name!!"),
                 userAuthId = AuthenticationService.Instance.PlayerId
             };
 

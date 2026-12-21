@@ -132,11 +132,6 @@ public class PlayerAudioPlayer : NetworkBehaviour
             audioService.Play(collectibleCollectedCue, audioSource);
         }
     }
-
-    public void PlayCollisionSoundManually(CollisionIntensity intensity)
-    {
-        PlayCollisionSound(intensity);
-    }
 }
 
 /// <summary>

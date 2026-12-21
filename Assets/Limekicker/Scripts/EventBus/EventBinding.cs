@@ -28,10 +28,4 @@ public class EventBinding<T> : IEventBinding<T> where T : IEvent
 
     public EventBinding(Action<T> onEvent) => this.OnEvent = onEvent;
     public EventBinding(Action onEventNoArgs) => this.OnEventNoArgs = onEventNoArgs;
-
-    public void Add(Action onEvent) => OnEventNoArgs += onEvent;
-    public void Remove(Action onEvent) => OnEventNoArgs -= onEvent;
-
-    public void Add(Action<T> onEvent) => this.OnEvent += onEvent;
-    public void Remove(Action<T> onEvent) => this.OnEvent -= onEvent;
 }

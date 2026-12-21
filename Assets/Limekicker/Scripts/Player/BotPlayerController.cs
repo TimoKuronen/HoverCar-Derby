@@ -2,8 +2,8 @@ using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// Bot player controller that manages AI-controlled players for testing.
-/// Handles bot initialization and provides access to bot components.
+/// Bot player controller for stationary test targets.
+/// Handles bot initialization and gives the car mover an inert input service.
 /// </summary>
 [RequireComponent(typeof(HoverCarMover))]
 public class BotPlayerController : NetworkBehaviour
@@ -42,22 +42,6 @@ public class BotPlayerController : NetworkBehaviour
 
         isInitialized = true;
         Debug.Log($"[BotPlayerController] Bot initialized: {gameObject.name}");
-    }
-
-    private void Update()
-    {
-        if (!IsServer || botInputService == null)
-            return;
-
-        botInputService.Tick();
-    }
-
-    public override void OnNetworkDespawn()
-    {
-        if (botInputService != null)
-        {
-            botInputService.Reset();
-        }
     }
 }
 

@@ -7,7 +7,7 @@ Authority assigns each piece of state to either the **server** (referee) or the 
 | Concern | Authority | Notes |
 |---------|-----------|-------|
 | Movement / transform | Owning client, bounded by the server | `HoverCarMover` + `ClientNetworkTransform`; `ServerMovementGuard` checks speed and position |
-| Bot movement | Server | No human owner; server drives bot input |
+| Bot movement | None | Bots are stationary targets; their input service returns no steering, gas or brake |
 | Collisions / damage | Server, from its own contact or an owner report | `ServerPhysicsCollisionHandler`; health via NetworkVariable |
 | Score | Server | `ScoreManager` from `DamageDealtEvent` / collectibles |
 | Join approval | Server | `NetworkServer.ApprovalCheck` applies `JoinApproval`: a client needs a well-formed payload and an auth id no connected player holds. The auth id is the one the client declares |
@@ -41,7 +41,7 @@ Health and score are written only by the server.
 
 1. Owner reads input and applies hover forces in `FixedUpdate`.
 2. `ClientNetworkTransform` replicates transform to peers.
-3. Bots use the same mover with server-side input (`isBot`).
+3. Bots use the same mover with an inert input service (`isBot`), so they stay in place.
 
 ## Server movement check
 

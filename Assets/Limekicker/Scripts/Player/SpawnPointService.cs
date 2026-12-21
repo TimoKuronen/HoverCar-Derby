@@ -11,7 +11,6 @@ public class SpawnPointService
     private SpawnPoint[] allSpawnPoints;
     private Dictionary<NetworkObject, SpawnPointData> assignedSpawnPoints = new();
     private HashSet<SpawnPoint> usedSpawnPoints = new();
-    public SpawnPointService() { }
 
     public void Initialize()
     {
@@ -101,19 +100,6 @@ public class SpawnPointService
         return spawnData;
     }
 
-    public SpawnPointData GetSpawnPointForObject(NetworkObject networkObject)
-    {
-        if (networkObject == null)
-            return null;
-
-        if (assignedSpawnPoints.TryGetValue(networkObject, out var spawnData))
-        {
-            return spawnData;
-        }
-
-        return null;
-    }
-
     public void ReleaseSpawnPoint(NetworkObject networkObject)
     {
         if (networkObject == null)
@@ -126,12 +112,6 @@ public class SpawnPointService
             Debug.Log($"[SpawnPointService] Released spawn point for {networkObject.name}");
         }
     }
-
-    public SpawnPoint[] GetAllSpawnPoints()
-    {
-        return allSpawnPoints;
-    }
-
 }
 
 /// <summary>

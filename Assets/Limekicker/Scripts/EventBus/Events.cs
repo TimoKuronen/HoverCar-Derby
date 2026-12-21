@@ -7,11 +7,6 @@ using UnityEngine;
 public interface IEvent { }
 
 /// <summary>
-/// Empty marker payload for bus registrations that carry no data.
-/// </summary>
-public class Events : IEvent { }
-
-/// <summary>
 /// Announces when the active gameplay state changes.
 /// </summary>
 public struct GameStateChangeEvent : IEvent
@@ -35,15 +30,6 @@ public struct PlayerRemovedEvent : IEvent
 {
     public ulong ClientId;
     public ulong NetworkObjectId;
-}
-
-/// <summary>
-/// Carries countdown display text and numeric value updates.
-/// </summary>
-public struct CountdownEvent : IEvent
-{
-    public string CountdownValue;
-    public int CountdownNumber;
 }
 
 /// <summary>
