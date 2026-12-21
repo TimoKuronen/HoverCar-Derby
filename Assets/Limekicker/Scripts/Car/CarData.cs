@@ -14,7 +14,7 @@ public class CarData : ScriptableObject
     public AnimationCurve ThrottleCurve { get; private set; } = new AnimationCurve(
         new Keyframe(0f, 0f, 0f, 3f),
         new Keyframe(1f, 1f, 0f, 0f));
-    [field: SerializeField] public float TopSpeed { get; private set; } = 120f;
+    [field: SerializeField] public float TopSpeed { get; private set; } = 19f;
 
     [field: Header("Brake and reverse")]
     [field: SerializeField] public float BrakeDeceleration { get; private set; } = 20f;
@@ -42,9 +42,9 @@ public class CarData : ScriptableObject
         return CarStatRules.MaxSpeedMultiplier(maxSpeed);
     }
 
-    public float GetEnduranceMultiplier()
+    public float GetDamageTakenMultiplier()
     {
-        return CarStatRules.EnduranceMultiplier(endurance);
+        return CarStatRules.DamageTakenMultiplier(endurance);
     }
 
 #if UNITY_EDITOR

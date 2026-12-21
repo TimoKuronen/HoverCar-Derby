@@ -15,12 +15,14 @@ public class CarDamageManager : NetworkBehaviour
 
     private readonly float maxCarHealth = 100f;
     private DamageNumberSync damageNumberSync;
+    private CarManager carManager;
 
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
 
         damageNumberSync = GetComponent<DamageNumberSync>();
+        carManager = GetComponentInParent<CarManager>();
 
         if (IsServer && currentCarHealth.Value == 0)
         {
@@ -52,7 +54,8 @@ public class CarDamageManager : NetworkBehaviour
 
     /// <summary>
     /// Applies damage to this car. Must be called on server. Updates health, triggers VFX,
-    /// displays damage numbers, and raises damage events for scoring.
+    /// displays damage numbers, and raises damage events for scoring. The car's endurance reduces the
+    /// incoming damage first, so numbers and score reflect what was actually taken.
     /// </summary>
     public void ApplyDamage(float damage, Vector3 damagePosition, ulong? attackerClientId = null)
     {
@@ -61,6 +64,9 @@ public class CarDamageManager : NetworkBehaviour
             Debug.LogWarning("[CarDamageManager] ApplyDamage called on client - damage is server-only");
             return;
         }
+
+        if (carManager != null && carManager.CarData != null)
+            damage *= carManager.CarData.GetDamageTakenMultiplier();
 
         ulong attackerId = attackerClientId ?? ulong.MaxValue;
         ulong victimId = ulong.MaxValue;

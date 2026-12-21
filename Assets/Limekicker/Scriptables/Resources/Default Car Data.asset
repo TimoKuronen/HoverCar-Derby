@@ -38,7 +38,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  <TopSpeed>k__BackingField: 120
+  <TopSpeed>k__BackingField: 19
   <BrakeDeceleration>k__BackingField: 20
   <ReverseDelaySeconds>k__BackingField: 0.3
   <ReverseAcceleration>k__BackingField: 15

@@ -31,7 +31,7 @@ Derby scoring needs trust. Driving needs responsiveness.
 2. An owner report passes `CollisionReportRules` first. Its numbers must be finite, both speeds within the cars' cap (`HoverCarMover.SpeedCap`, scaled by a tolerance), and the impact no larger than the speeds explain. The contact point must lie near both cars as the server sees them, and the contact normal must be unit length and face the other car. The push direction is not reported; the server derives it from the two car positions. A rejected report is logged and dropped.
 3. A pair cooldown (`CollisionDeduplicator`) processes one physical hit once.
 4. `CollisionDamageCalculator` computes damage on the server.
-5. Server applies damage (NetworkVariable health).
+5. Server applies damage (NetworkVariable health), reduced by the car's endurance (`CarData`).
 6. Server raises `DamageDealtEvent`.
 7. `ScoreManager` awards points; HUD updates via presenters.
 
