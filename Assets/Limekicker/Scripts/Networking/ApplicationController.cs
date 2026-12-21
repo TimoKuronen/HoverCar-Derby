@@ -7,6 +7,8 @@ using UnityEngine;
 /// </summary>
 public class ApplicationController : MonoBehaviour
 {
+    public const string PlayerNameKey = "PlayerName";
+
     [SerializeField] private ClientSingleton clientPrefab;
     [SerializeField] private HostSingleton hostPrefab;
     [SerializeField] private NetworkObject playerPrefab;
@@ -15,10 +17,10 @@ public class ApplicationController : MonoBehaviour
     {
         DontDestroyOnLoad(gameObject);
 
-        if (string.IsNullOrEmpty(PlayerPrefs.GetString(NameSelector.PlayerNameKey, string.Empty)))
+        if (string.IsNullOrEmpty(PlayerPrefs.GetString(PlayerNameKey, string.Empty)))
         {
-            PlayerPrefs.SetString(NameSelector.PlayerNameKey, "Player");
-            Debug.LogWarning("[ApplicationController] Player name not set, using default 'Player'. Consider starting from Bootstrap scene or setting name before NetBootstrap.");
+            PlayerPrefs.SetString(PlayerNameKey, "Player");
+            Debug.LogWarning("[ApplicationController] Player name not set, using default 'Player'.");
         }
 
         HostSingleton hostSingleton = Instantiate(hostPrefab);

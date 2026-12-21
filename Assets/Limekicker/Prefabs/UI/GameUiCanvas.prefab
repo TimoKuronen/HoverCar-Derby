@@ -1417,7 +1417,6 @@ RectTransform:
   - {fileID: 8020725838063708059}
   - {fileID: 5120447719032286412}
   - {fileID: 1901169172970768128}
-  - {fileID: 1064120082896116088}
   - {fileID: 6084721335974751258}
   - {fileID: 6578213573816066952}
   - {fileID: 7896216559522379156}
@@ -1828,57 +1827,6 @@ MonoBehaviour:
   leaderboardEntityPrefab: {fileID: -1442852012619041807, guid: 88a1fff0b1e75a34e97e6d4ef4b54d44, type: 3}
   scoreContainer: {fileID: 8821536336158152754}
   panelToMove: {fileID: 6068734823548463471}
---- !u!1 &4138475152959125869
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1064120082896116088}
-  - component: {fileID: 2038227603176082433}
-  m_Layer: 5
-  m_Name: NameplateManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1064120082896116088
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4138475152959125869}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6742432001991239291}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2038227603176082433
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4138475152959125869}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e6189aa5f9e15d7468ffaed0fdf8f7af, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mainCamera: {fileID: 0}
-  nameplateContainer: {fileID: 1064120082896116088}
-  nameplatePrefab: {fileID: 233408910863931683, guid: d38e6ccbb3853184c890b4de1bcf67f7, type: 3}
 --- !u!1 &4492352456596618284
 GameObject:
   m_ObjectHideFlags: 0

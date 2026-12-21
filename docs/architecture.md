@@ -50,7 +50,6 @@ Art and VFX under `Assets/JMO Assets` and `Assets/JC_LP_MegaCity` are third-part
 | Scene | Role |
 |-------|------|
 | `NetBootstrap` | App entry; holds the `NetworkManager` (NGO + Unity Transport); creates singletons; auth; loads the menu |
-| `Bootstrap` | Name entry scene outside the boot flow, which goes from `NetBootstrap` straight to the menu |
 | `MainMenu` | Host, join by code, session browser |
 | `PlayScene` | Arena, GameManager, match loop |
 

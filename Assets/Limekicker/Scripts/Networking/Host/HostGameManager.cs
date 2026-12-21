@@ -36,7 +36,7 @@ public class HostGameManager : IDisposable
 
         UserData hostUserData = new UserData
         {
-            userName = PlayerPrefs.GetString(NameSelector.PlayerNameKey, "!!Missing Name!!"),
+            userName = PlayerPrefs.GetString(ApplicationController.PlayerNameKey, "!!Missing Name!!"),
             userAuthId = AuthenticationService.Instance.PlayerId
         };
 
@@ -45,7 +45,7 @@ public class HostGameManager : IDisposable
 
         try
         {
-            string playerName = PlayerPrefs.GetString(NameSelector.PlayerNameKey, "Unknown");
+            string playerName = PlayerPrefs.GetString(ApplicationController.PlayerNameKey, "Unknown");
             ISession session = await sessionService.CreateHostSessionAsync($"{playerName}'s Lobby", MaxConnections);
             joinCode = session.Code;
         }

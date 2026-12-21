@@ -14,16 +14,6 @@ public static class NetworkSession
     public static bool IsHostActive =>
         NetworkManager.Singleton != null && NetworkManager.Singleton.IsHost;
 
-    public static bool IsClientActive =>
-        NetworkManager.Singleton != null && NetworkManager.Singleton.IsClient;
-
-    public static bool IsServerActive =>
-        NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer;
-
-    public static bool IsConnected =>
-        NetworkManager.Singleton != null &&
-        (NetworkManager.Singleton.IsClient || NetworkManager.Singleton.IsServer);
-
     public static bool IsHostInitialized =>
         HostSingleton.Instance != null && HostSingleton.Instance.GameManager != null;
 
@@ -181,25 +171,5 @@ public static class NetworkSession
         }
 
         return null;
-    }
-
-    public static ulong GetLocalClientId()
-    {
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsClient)
-        {
-            return NetworkManager.Singleton.LocalClientId;
-        }
-
-        return 0;
-    }
-
-    public static int GetConnectedClientCount()
-    {
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer)
-        {
-            return NetworkManager.Singleton.ConnectedClientsIds.Count;
-        }
-
-        return 0;
     }
 }

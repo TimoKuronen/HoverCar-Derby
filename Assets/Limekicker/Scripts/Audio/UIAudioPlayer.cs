@@ -67,14 +67,4 @@ public class UIAudioPlayer : MonoBehaviour
     {
         return countdownNumber == 0 ? countdownGoCue : countdownCue;
     }
-
-    public void PlayCountdownSound(int countdownNumber)
-    {
-        AudioCue cueToPlay = GetAudioCueForCountdown(countdownNumber);
-        
-        if (cueToPlay != null && audioSource != null && audioService != null)
-        {
-            audioService.Play(cueToPlay, audioSource);
-        }
-    }
 }
