@@ -9,6 +9,7 @@ public class GameplayHudView : MonoBehaviour, IGameplayHudView
     [SerializeField] private GameObject pauseMenuButton;
     [SerializeField] private GameObject steeringWheelRoot;
     [SerializeField] private GameObject gasButtonRoot;
+    [SerializeField] private GameObject brakeButtonRoot;
 
     public void SetGameplayHudVisible(bool visible)
     {
@@ -26,5 +27,8 @@ public class GameplayHudView : MonoBehaviour, IGameplayHudView
 
         if (gasButtonRoot != null)
             gasButtonRoot.SetActive(visible);
+
+        if (brakeButtonRoot != null)
+            brakeButtonRoot.SetActive(visible);
     }
 }

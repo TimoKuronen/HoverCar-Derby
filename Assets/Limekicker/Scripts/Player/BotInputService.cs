@@ -31,6 +31,10 @@ public class BotInputService : IInputService
         gasPressed = value;
     }
 
+    public void SetBrakePressed(bool value)
+    {
+    }
+
     public void Tick()
     {
         behaviorTimer += Time.deltaTime;

@@ -17,7 +17,7 @@ Assets/Limekicker/
 │   ├── Player/             Movement, controller, bots, spawn, input, server movement guard
 │   │   ├── Authority/      Movement rules (own assembly)
 │   │   └── Spawning/       Respawn point selection (own assembly)
-│   ├── Car/                Car lifecycle, colors, hover physics
+│   ├── Car/                Car lifecycle, colors, hover physics, per-car driving values (`CarData`)
 │   │   └── Stats/          Car stat multipliers (own assembly)
 │   ├── DamageSystem/       Collisions, health, VFX, damage numbers
 │   │   ├── Decision/       Damage, deduplication and score rules (own assembly)

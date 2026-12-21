@@ -4110,10 +4110,6 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   rig: {fileID: 3339160355487100961}
   carManager: {fileID: 2530770372775442587}
-  forwardAcceleration: 70
-  turnStrength: 15
-  maxSpeed: 120
-  maxAngularVelocity: 80
 --- !u!114 &6176741447133205457
 MonoBehaviour:
   m_ObjectHideFlags: 0
