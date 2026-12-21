@@ -18,10 +18,21 @@ public class CarStatRulesTests
         Assert.AreEqual(expected, CarStatRules.MaxSpeedMultiplier(points), Tolerance);
     }
 
-    [TestCase(1, 1.1f)]
-    [TestCase(5, 1.5f)]
-    public void EnduranceMultiplier_AddsTenPercentPerPoint(int points, float expected)
+    [TestCase(1, 1.0f)]
+    [TestCase(2, 0.95f)]
+    [TestCase(3, 0.9f)]
+    [TestCase(4, 0.85f)]
+    [TestCase(5, 0.8f)]
+    public void DamageTakenMultiplier_RemovesFivePercentPerPointAboveOne(int points, float expected)
     {
-        Assert.AreEqual(expected, CarStatRules.EnduranceMultiplier(points), Tolerance);
+        Assert.AreEqual(expected, CarStatRules.DamageTakenMultiplier(points), Tolerance);
+    }
+
+    [TestCase(0, 1.0f)]
+    [TestCase(-3, 1.0f)]
+    [TestCase(9, 0.8f)]
+    public void DamageTakenMultiplier_ClampsPointsToTheStatRange(int points, float expected)
+    {
+        Assert.AreEqual(expected, CarStatRules.DamageTakenMultiplier(points), Tolerance);
     }
 }
