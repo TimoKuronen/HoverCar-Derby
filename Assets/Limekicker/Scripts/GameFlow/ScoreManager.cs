@@ -13,12 +13,11 @@ public class ScoreManager : IScoreManager, IDisposable
     public event Action<PlayerData> OnScoreChanged;
     public event Action<PlayerData> OnPlayerAdded;
 
-    // Keyed by OwnerClientId for players and NetworkObjectId for bots (no owning client),
-    // the same ids the damage system reports as attackers.
     private readonly ScoreLedger ledger = new ScoreLedger();
-    private readonly Dictionary<ulong, FixedString32Bytes> namesByClientId = new Dictionary<ulong, FixedString32Bytes>();
+    private readonly Dictionary<ulong, FixedString32Bytes> namesById = new Dictionary<ulong, FixedString32Bytes>();
 
     private EventBinding<PlayerSpawnedEvent> playerSpawnedEvent;
+    private EventBinding<PlayerRemovedEvent> playerRemovedEvent;
     private EventBinding<DamageDealtEvent> damageDealtEvent;
     private EventBinding<CollectibleCollectedEvent> collectibleCollectedEvent;
 
@@ -26,9 +25,11 @@ public class ScoreManager : IScoreManager, IDisposable
     public void Construct()
     {
         playerSpawnedEvent = new EventBinding<PlayerSpawnedEvent>(AddPlayerToScoreBoard);
+        playerRemovedEvent = new EventBinding<PlayerRemovedEvent>(RemovePlayerFromScoreBoard);
         damageDealtEvent = new EventBinding<DamageDealtEvent>(HandleDamageDealt);
         collectibleCollectedEvent = new EventBinding<CollectibleCollectedEvent>(HandleCollectibleCollected);
         EventBus<PlayerSpawnedEvent>.Register(playerSpawnedEvent);
+        EventBus<PlayerRemovedEvent>.Register(playerRemovedEvent);
         EventBus<DamageDealtEvent>.Register(damageDealtEvent);
         EventBus<CollectibleCollectedEvent>.Register(collectibleCollectedEvent);
     }
@@ -39,14 +40,21 @@ public class ScoreManager : IScoreManager, IDisposable
         var @object = playerSpawnedEvent.NetworkObject;
 
         bool isBot = @object.TryGetComponent<PlayerController>(out var controller) && controller.IsBot;
-        ulong clientId = isBot ? @object.NetworkObjectId : @object.OwnerClientId;
+        ulong id = @object.NetworkObjectId;
 
-        if (!ledger.TryAddPlayer(clientId))
+        if (!ledger.TryAddPlayer(id))
             return;
 
-        namesByClientId[clientId] = ResolvePlayerName(data, controller, isBot);
+        namesById[id] = ResolvePlayerName(data, controller, isBot);
 
-        OnPlayerAdded?.Invoke(BuildPlayerData(clientId, 0));
+        OnPlayerAdded?.Invoke(BuildPlayerData(id, 0));
+    }
+
+    // Netcode reuses the ids of despawned objects, so a later car must not find an old entry.
+    private void RemovePlayerFromScoreBoard(PlayerRemovedEvent playerRemovedEvent)
+    {
+        ledger.RemovePlayer(playerRemovedEvent.NetworkObjectId);
+        namesById.Remove(playerRemovedEvent.NetworkObjectId);
     }
 
     /// <summary>
@@ -54,27 +62,12 @@ public class ScoreManager : IScoreManager, IDisposable
     /// </summary>
     private void HandleDamageDealt(DamageDealtEvent @event)
     {
-        if (!ScoreLedger.TryGetDamagePoints(@event.DamageAmount, @event.AttackerClientId, out int pointsToAdd))
+        if (!ScoreLedger.TryGetDamagePoints(@event.DamageAmount, @event.AttackerId, out int pointsToAdd))
             return;
 
-        NetworkObject attackerObject = null;
-
-        foreach (var player in PlayerTracker.players.Values)
-        {
-            if (!player.TryGetComponent<PlayerController>(out var controller))
-                continue;
-
-            bool isBot = controller.IsBot;
-            ulong playerId = isBot ? player.NetworkObjectId : player.OwnerClientId;
-            
-            if (playerId == @event.AttackerClientId)
-            {
-                attackerObject = player;
-                break;
-            }
-        }
-
-        if (attackerObject != null && attackerObject.TryGetComponent<PlayerController>(out var attackerController))
+        if (PlayerTracker.players.TryGetValue(@event.AttackerId, out NetworkObject attackerObject) &&
+            attackerObject != null &&
+            attackerObject.TryGetComponent<PlayerController>(out var attackerController))
         {
             IncreaseScore(attackerController, pointsToAdd);
         }
@@ -104,14 +97,12 @@ public class ScoreManager : IScoreManager, IDisposable
     /// </summary>
     private void IncreaseScore(PlayerController data, int scoreToAdd)
     {
-        ulong clientId = data.IsBot ? data.NetworkObjectId : data.OwnerClientId;
-
-        if (!ledger.TryAward(clientId, scoreToAdd, out int total))
+        if (!ledger.TryAward(data.NetworkObjectId, scoreToAdd, out int total))
             return;
 
         data.Score.Value = total;
 
-        OnScoreChanged?.Invoke(BuildPlayerData(clientId, total));
+        OnScoreChanged?.Invoke(BuildPlayerData(data.NetworkObjectId, total));
     }
 
     public PlayerData GetLeadingPlayer()
@@ -132,16 +123,17 @@ public class ScoreManager : IScoreManager, IDisposable
     public void Dispose()
     {
         EventBus<PlayerSpawnedEvent>.Unregister(playerSpawnedEvent);
+        EventBus<PlayerRemovedEvent>.Unregister(playerRemovedEvent);
         EventBus<DamageDealtEvent>.Unregister(damageDealtEvent);
         EventBus<CollectibleCollectedEvent>.Unregister(collectibleCollectedEvent);
     }
 
-    private PlayerData BuildPlayerData(ulong clientId, int points)
+    private PlayerData BuildPlayerData(ulong id, int points)
     {
         return new PlayerData
         {
-            PlayerName = namesByClientId[clientId],
-            ClientId = clientId,
+            PlayerName = namesById[id],
+            NetworkObjectId = id,
             Points = points
         };
     }
@@ -159,11 +151,11 @@ public class ScoreManager : IScoreManager, IDisposable
 }
 
 /// <summary>
-/// Identifies a participant with display name, client id, and score.
+/// Identifies a participant with display name, network object id, and score.
 /// </summary>
 public struct PlayerData
 {
     public FixedString32Bytes PlayerName;
-    public ulong ClientId;
+    public ulong NetworkObjectId;
     public int Points { get; set; }
 }

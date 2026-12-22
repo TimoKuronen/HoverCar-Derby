@@ -31,9 +31,9 @@ public class HostSingleton : MonoBehaviour
     }
 
     /// <summary>Creates HostGameManager for client-hosted games.</summary>
-    public void CreateHost(NetworkObject playerPrefab)
+    public void CreateHost(NetworkObject playerPrefab, NetworkObject botPrefab)
     {
-        GameManager = new HostGameManager(playerPrefab);
+        GameManager = new HostGameManager(playerPrefab, botPrefab);
     }
 
     private void OnDestroy()

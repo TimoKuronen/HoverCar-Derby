@@ -85,12 +85,7 @@ public class PlayerSpawnManager : IDisposable
 
         var spawnData = spawnPointService.ReassignFarthestSpawnPoint(respawning, otherPositions);
 
-        ulong clientId = obj.PlayerController.IsBot ? obj.PlayerController.NetworkObjectId : obj.PlayerController.OwnerClientId;
-        CoroutineMonoBehavior.Instance.StartCoroutine(TeleportAfterSpawn(
-            obj.PlayerController.NetworkObject,
-            spawnData,
-            clientId,
-            onTeleportComplete));
+        CoroutineMonoBehavior.Instance.StartCoroutine(TeleportAfterSpawn(respawning, spawnData, onTeleportComplete));
     }
 
     private INetworkServer ResolveNetworkServer()
@@ -151,7 +146,7 @@ public class PlayerSpawnManager : IDisposable
         instance.gameObject.SetActive(true);
         instance.SpawnAsPlayerObject(clientId);
 
-        CoroutineMonoBehavior.Instance.StartCoroutine(TeleportAfterSpawn(instance, spawnData, clientId));
+        CoroutineMonoBehavior.Instance.StartCoroutine(TeleportAfterSpawn(instance, spawnData));
 
         if (instance.TryGetComponent<PlayerController>(out PlayerController controller))
         {
@@ -194,7 +189,7 @@ public class PlayerSpawnManager : IDisposable
     }
 
     /// <summary>
-    /// Spawns a bot player for testing. Bots use NetworkObjectId instead of OwnerClientId.
+    /// Spawns the bot car, a server-owned test target that is ready at once.
     /// </summary>
     private void SpawnBotPlayer()
     {
@@ -210,21 +205,16 @@ public class PlayerSpawnManager : IDisposable
         botSpawned = true;
 
         var server = ResolveNetworkServer();
-        if (server == null || server.PlayerPrefab == null)
+        if (server == null || server.BotPrefab == null)
         {
-            Debug.LogWarning("[PlayerSpawnManager] Cannot spawn bot: NetworkServer or PlayerPrefab is null.");
+            Debug.LogWarning("[PlayerSpawnManager] Cannot spawn bot: NetworkServer or BotPrefab is null.");
             botSpawned = false;
             return;
         }
 
         int botIndex = GetLowestUnusedPlayerIndex();
 
-        var botInstance = UnityEngine.Object.Instantiate(server.PlayerPrefab);
-
-        if (!botInstance.TryGetComponent<BotPlayerController>(out BotPlayerController botController))
-        {
-            botController = botInstance.gameObject.AddComponent<BotPlayerController>();
-        }
+        var botInstance = UnityEngine.Object.Instantiate(server.BotPrefab);
 
         var spawnData = spawnPointService.GetRandomUnusedSpawnPoint(botInstance);
         if (spawnData == null)
@@ -237,7 +227,7 @@ public class PlayerSpawnManager : IDisposable
         botInstance.transform.SetPositionAndRotation(spawnData.Position, spawnData.Rotation);
         botInstance.SpawnWithOwnership(NetworkManager.ServerClientId);
 
-        CoroutineMonoBehavior.Instance.StartCoroutine(TeleportAfterSpawn(botInstance, spawnData, NetworkManager.ServerClientId));
+        CoroutineMonoBehavior.Instance.StartCoroutine(TeleportAfterSpawn(botInstance, spawnData));
 
         if (botInstance.TryGetComponent<PlayerController>(out PlayerController controller))
         {
@@ -282,7 +272,7 @@ public class PlayerSpawnManager : IDisposable
     /// Player cars use ClientNetworkTransform, so only the owning client may call Teleport.
     /// Bots and other server-owned objects are teleported on the server directly.
     /// </summary>
-    private IEnumerator TeleportAfterSpawn(NetworkObject networkObject, SpawnPointData spawnData, ulong clientId, System.Action onTeleportComplete = null)
+    private IEnumerator TeleportAfterSpawn(NetworkObject networkObject, SpawnPointData spawnData, System.Action onTeleportComplete = null)
     {
         yield return null;
 

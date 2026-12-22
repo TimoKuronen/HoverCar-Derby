@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Points per participant id, plus the rules for turning dealt damage into points.
-/// Ids are OwnerClientId for players and NetworkObjectId for bots.
+/// Points per participant, keyed by the car's NetworkObjectId, plus the rules for turning dealt damage
+/// into points.
 /// </summary>
 public class ScoreLedger
 {
@@ -19,6 +19,14 @@ public class ScoreLedger
 
         pointsById[id] = 0;
         return true;
+    }
+
+    /// <summary>
+    /// Drops a participant and its points. Returns false for unknown ids.
+    /// </summary>
+    public bool RemovePlayer(ulong id)
+    {
+        return pointsById.Remove(id);
     }
 
     /// <summary>

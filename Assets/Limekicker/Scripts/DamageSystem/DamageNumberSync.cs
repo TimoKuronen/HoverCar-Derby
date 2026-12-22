@@ -13,23 +13,23 @@ public class DamageNumberSync : NetworkBehaviour
     /// </summary>
     /// <param name="worldPosition">World position where damage occurred</param>
     /// <param name="damageAmount">Amount of damage dealt</param>
-    /// <param name="attackerClientId">Client ID of attacker (ulong.MaxValue for non-player sources)</param>
-    /// <param name="victimClientId">Client ID of victim (ulong.MaxValue for non-player sources)</param>
-    public void ShowDamageNumberRpc(Vector3 worldPosition, float damageAmount, ulong attackerClientId, ulong victimClientId)
+    /// <param name="attackerId">Network object id of the attacking car (ulong.MaxValue for non-player sources)</param>
+    /// <param name="victimId">Network object id of the damaged car (ulong.MaxValue for non-player sources)</param>
+    public void ShowDamageNumberRpc(Vector3 worldPosition, float damageAmount, ulong attackerId, ulong victimId)
     {
         if (!IsServer)
             return;
 
-        ShowDamageNumberClientRpc(worldPosition, damageAmount, attackerClientId, victimClientId);
+        ShowDamageNumberClientRpc(worldPosition, damageAmount, attackerId, victimId);
     }
 
     [ClientRpc]
-    private void ShowDamageNumberClientRpc(Vector3 worldPosition, float damageAmount, ulong attackerClientId, ulong victimClientId)
+    private void ShowDamageNumberClientRpc(Vector3 worldPosition, float damageAmount, ulong attackerId, ulong victimId)
     {
         DamageNumberPool pool = DamageNumberPool.Instance;
         if (pool != null)
         {
-            pool.ShowDamageNumber(worldPosition, damageAmount, attackerClientId, victimClientId);
+            pool.ShowDamageNumber(worldPosition, damageAmount, attackerId, victimId);
         }
     }
 }

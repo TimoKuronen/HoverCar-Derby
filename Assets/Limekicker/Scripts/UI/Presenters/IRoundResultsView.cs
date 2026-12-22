@@ -8,7 +8,7 @@ public interface IRoundResultsView
     void ShowResults(string title);
     void HideResults();
     void ClearScoreRows();
-    void AddScoreRow(ulong clientId, string playerName, int points);
+    void AddScoreRow(string playerName, int points, bool isLocalPlayer);
 
     event Action OnRematchClicked;
     event Action OnMainMenuClicked;

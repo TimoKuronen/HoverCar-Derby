@@ -3,8 +3,8 @@
 /// </summary>
 public interface IScoreDisplayView
 {
-    void AddPlayer(ulong clientId, string playerName, int initialScore);
-    void UpdatePlayerScore(ulong clientId, int newScore);
-    void RemovePlayer(ulong clientId);
+    void AddPlayer(ulong carId, string playerName, int initialScore, bool isLocalPlayer);
+    void UpdatePlayerScore(ulong carId, int newScore);
+    void RemovePlayer(ulong carId);
     void ResetToGamePosition();
 }

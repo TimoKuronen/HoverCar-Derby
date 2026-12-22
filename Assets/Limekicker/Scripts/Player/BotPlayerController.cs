@@ -2,8 +2,8 @@ using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// Bot player controller for stationary test targets.
-/// Handles bot initialization and gives the car mover an inert input service.
+/// Marks a car as a bot on every peer and gives its mover an inert input service on the server,
+/// so the bot is a stationary test target.
 /// </summary>
 [RequireComponent(typeof(HoverCarMover))]
 public class BotPlayerController : NetworkBehaviour
@@ -16,7 +16,6 @@ public class BotPlayerController : NetworkBehaviour
     {
         if (!IsServer)
         {
-            // Bots are server-controlled, disable on clients
             enabled = false;
             return;
         }
@@ -35,9 +34,6 @@ public class BotPlayerController : NetworkBehaviour
         if (hoverCarMover != null)
         {
             hoverCarMover.Construct(botInputService);
-            // Enable the mover even though bot isn't an "owner" in the traditional sense
-            // We'll override the owner check by ensuring the component stays enabled
-            hoverCarMover.enabled = true;
         }
 
         isInitialized = true;

@@ -55,12 +55,13 @@ public class RoundResultsPresenter : BasePresenter
     private void ShowRoundResults()
     {
         IReadOnlyList<PlayerData> ranked = GatherRankedPlayers();
+        ulong localId = GetLocalCarId();
         view.ClearScoreRows();
 
         foreach (PlayerData player in ranked)
-            view.AddScoreRow(player.ClientId, player.PlayerName.ToString(), player.Points);
+            view.AddScoreRow(player.PlayerName.ToString(), player.Points, player.NetworkObjectId == localId);
 
-        view.ShowResults(BuildResultTitle(ranked));
+        view.ShowResults(BuildResultTitle(ranked, localId));
     }
 
     private IReadOnlyList<PlayerData> GatherRankedPlayers()
@@ -73,10 +74,9 @@ public class RoundResultsPresenter : BasePresenter
             if (controller == null || !controller.IsSpawned)
                 continue;
 
-            ulong clientId = controller.IsBot ? controller.NetworkObjectId : controller.OwnerClientId;
             list.Add(new PlayerData
             {
-                ClientId = clientId,
+                NetworkObjectId = controller.NetworkObjectId,
                 PlayerName = controller.PlayerName.Value,
                 Points = controller.Score.Value
             });
@@ -86,7 +86,15 @@ public class RoundResultsPresenter : BasePresenter
         return list;
     }
 
-    private static string BuildResultTitle(IReadOnlyList<PlayerData> ranked)
+    private static ulong GetLocalCarId()
+    {
+        NetworkObject localCar = NetworkManager.Singleton != null
+            ? NetworkManager.Singleton.SpawnManager?.GetLocalPlayerObject()
+            : null;
+        return localCar != null ? localCar.NetworkObjectId : ulong.MaxValue;
+    }
+
+    private static string BuildResultTitle(IReadOnlyList<PlayerData> ranked, ulong localId)
     {
         if (ranked == null || ranked.Count == 0)
             return "Round Over";
@@ -94,9 +102,6 @@ public class RoundResultsPresenter : BasePresenter
         int topScore = ranked[0].Points;
         int tiedAtTop = 0;
         bool localTiedAtTop = false;
-        ulong localClientId = NetworkManager.Singleton != null
-            ? NetworkManager.Singleton.LocalClientId
-            : ulong.MaxValue;
 
         foreach (PlayerData player in ranked)
         {
@@ -104,7 +109,7 @@ public class RoundResultsPresenter : BasePresenter
                 break;
 
             tiedAtTop++;
-            if (player.ClientId == localClientId)
+            if (player.NetworkObjectId == localId)
                 localTiedAtTop = true;
         }
 
@@ -119,7 +124,7 @@ public class RoundResultsPresenter : BasePresenter
         if (tiedAtTop > 1 && localTiedAtTop)
             return "Draw!";
 
-        if (ranked[0].ClientId == localClientId)
+        if (ranked[0].NetworkObjectId == localId)
             return "You Win!";
 
         return "You Lose!";

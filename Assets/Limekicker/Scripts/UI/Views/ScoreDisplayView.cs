@@ -17,31 +17,31 @@ public class ScoreDisplayView : MonoBehaviour, IScoreDisplayView
     private Vector2 savedAnchorMax;
     private Vector2 savedAnchoredPosition;
 
-    public void AddPlayer(ulong clientId, string playerName, int initialScore)
+    public void AddPlayer(ulong carId, string playerName, int initialScore, bool isLocalPlayer)
     {
-        if (playerScores.ContainsKey(clientId))
+        if (playerScores.ContainsKey(carId))
         {
-            playerScores[clientId].Initialise(clientId, playerName, initialScore);
+            playerScores[carId].Initialise(playerName, initialScore, isLocalPlayer);
             return;
         }
 
-        playerScores.Add(clientId, Instantiate(leaderboardEntityPrefab, scoreContainer));
-        playerScores[clientId].Initialise(clientId, playerName, initialScore);
+        playerScores.Add(carId, Instantiate(leaderboardEntityPrefab, scoreContainer));
+        playerScores[carId].Initialise(playerName, initialScore, isLocalPlayer);
     }
 
-    public void UpdatePlayerScore(ulong clientId, int newScore)
+    public void UpdatePlayerScore(ulong carId, int newScore)
     {
-        if (playerScores.TryGetValue(clientId, out var entity))
+        if (playerScores.TryGetValue(carId, out var entity))
             entity.UpdatePoints(newScore);
     }
 
-    public void RemovePlayer(ulong clientId)
+    public void RemovePlayer(ulong carId)
     {
-        if (!playerScores.TryGetValue(clientId, out LeaderboardEntity entity))
+        if (!playerScores.TryGetValue(carId, out LeaderboardEntity entity))
             return;
 
         Destroy(entity.gameObject);
-        playerScores.Remove(clientId);
+        playerScores.Remove(carId);
     }
 
     public void ResetToGamePosition()

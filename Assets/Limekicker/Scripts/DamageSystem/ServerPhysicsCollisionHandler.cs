@@ -89,12 +89,12 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
 
     private void HandleServerCollisionEnter(Collision collision, PlayerController otherPlayer)
     {
-        GetCollisionIds(otherPlayer, out ulong thisId, out ulong otherId, out ulong collisionKey);
+        ulong collisionKey = CollisionDeduplicator.KeyFor(NetworkObjectId, otherPlayer.NetworkObjectId);
 
         if (recentCollisions.IsRecent(collisionKey, Time.time, collisionCooldown))
             return;
 
-        if (thisId > otherId)
+        if (NetworkObjectId > otherPlayer.NetworkObjectId)
             return;
 
         float impactForce = collision.relativeVelocity.magnitude;
@@ -163,7 +163,7 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
 
         Vector3 direction = (otherPlayer.transform.position - transform.position).normalized;
 
-        GetCollisionIds(otherPlayer, out _, out _, out ulong collisionKey);
+        ulong collisionKey = CollisionDeduplicator.KeyFor(NetworkObjectId, otherNetworkObjectId);
 
         if (recentCollisions.IsRecent(collisionKey, Time.time, collisionCooldown))
             return;
@@ -181,21 +181,6 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
             reportedOtherSpeed);
 
         lastCollisionTime = Time.time;
-    }
-
-    private static void GetCollisionIds(PlayerController otherPlayer, PlayerController thisPlayer, NetworkBehaviour thisNetworkBehaviour, out ulong thisId, out ulong otherId, out ulong collisionKey)
-    {
-        bool thisIsBot = thisPlayer.IsBot;
-        bool otherIsBot = otherPlayer.IsBot;
-
-        thisId = thisIsBot ? thisNetworkBehaviour.NetworkObjectId : thisNetworkBehaviour.OwnerClientId;
-        otherId = otherIsBot ? otherPlayer.NetworkObjectId : otherPlayer.OwnerClientId;
-        collisionKey = CollisionDeduplicator.KeyFor(thisId, otherId);
-    }
-
-    private void GetCollisionIds(PlayerController otherPlayer, out ulong thisId, out ulong otherId, out ulong collisionKey)
-    {
-        GetCollisionIds(otherPlayer, playerController, this, out thisId, out otherId, out collisionKey);
     }
 
     private bool TryRegisterCollision(ulong collisionKey, float impactForce)
@@ -295,8 +280,7 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
         if (damageManager == null)
             return;
 
-        ulong? attackerId = otherPlayer.IsBot ? otherPlayer.NetworkObjectId : otherPlayer.OwnerClientId;
-        damageManager.ApplyDamage(damage, contactPoint, attackerId);
+        damageManager.ApplyDamage(damage, contactPoint, otherPlayer.NetworkObjectId);
         Debug.Log($"[ServerPhysicsCollisionHandler] Applied {damage} damage to {playerController.PlayerName.Value} from collision.");
     }
 
@@ -305,8 +289,7 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
         CarDamageManager otherDM = otherPlayer.DamageManager;
         if (otherDM != null)
         {
-            ulong attackerId = playerController.IsBot ? NetworkObjectId : OwnerClientId;
-            otherDM.ApplyDamage(damage, contactPoint, attackerId);
+            otherDM.ApplyDamage(damage, contactPoint, NetworkObjectId);
             Debug.Log($"[ServerPhysicsCollisionHandler] Applied {damage} damage to {otherPlayer.PlayerName.Value} from collision with {playerController.PlayerName.Value}.");
         }
     }

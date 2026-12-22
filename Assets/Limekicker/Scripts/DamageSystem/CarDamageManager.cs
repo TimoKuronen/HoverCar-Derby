@@ -57,7 +57,7 @@ public class CarDamageManager : NetworkBehaviour
     /// displays damage numbers, and raises damage events for scoring. The car's endurance reduces the
     /// incoming damage first, so numbers and score reflect what was actually taken.
     /// </summary>
-    public void ApplyDamage(float damage, Vector3 damagePosition, ulong? attackerClientId = null)
+    public void ApplyDamage(float damage, Vector3 damagePosition, ulong? attackerNetworkObjectId = null)
     {
         if (!IsServer)
         {
@@ -68,13 +68,8 @@ public class CarDamageManager : NetworkBehaviour
         if (carManager != null && carManager.CarData != null)
             damage *= carManager.CarData.GetDamageTakenMultiplier();
 
-        ulong attackerId = attackerClientId ?? ulong.MaxValue;
-        ulong victimId = ulong.MaxValue;
-
-        if (PlayerController != null && NetworkObject != null)
-        {
-            victimId = PlayerController.IsBot ? NetworkObject.NetworkObjectId : PlayerController.OwnerClientId;
-        }
+        ulong attackerId = attackerNetworkObjectId ?? ulong.MaxValue;
+        ulong victimId = NetworkObjectId;
 
         float newHealth = Mathf.Max(0f, currentCarHealth.Value - damage);
         currentCarHealth.Value = newHealth;
@@ -95,7 +90,7 @@ public class CarDamageManager : NetworkBehaviour
         {
             EventBus<DamageDealtEvent>.Raise(new DamageDealtEvent
             {
-                AttackerClientId = attackerId,
+                AttackerId = attackerId,
                 DamageAmount = damage
             });
         }

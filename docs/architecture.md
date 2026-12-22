@@ -6,7 +6,7 @@ HoverCar Derby is a Unity 6.3 LTS demolition-derby prototype focused on **Netcod
 
 ```
 Assets/Limekicker/
-├── Scenes/                 NetBootstrap, MainMenu, PlayScene, Bootstrap
+├── Scenes/                 NetBootstrap, MainMenu, PlayScene
 ├── Prefabs/                Cars, HUD, collectibles (no scripts)
 ├── Settings/               NGO default prefabs, Input System assets
 ├── Scripts/
@@ -35,7 +35,7 @@ Assets/Limekicker/
 │   │   ├── Views/
 │   │   ├── Leaderboard/
 │   │   └── Lobby/          Session browser view and rows
-│   ├── Audio/              Cues, preferences, AudioService
+│   ├── Audio/              Cues, AudioService
 │   ├── Cameras/            Cinemachine, dolly intros
 │   ├── Debug/              Dev toggles, multi-instance join code hand-off
 │   └── Editor/             Custom inspectors and drawers

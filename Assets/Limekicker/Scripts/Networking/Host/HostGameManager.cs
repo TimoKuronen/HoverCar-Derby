@@ -19,20 +19,22 @@ public class HostGameManager : IDisposable
 {
     public string joinCode { get; private set; }
     private readonly NetworkObject playerPrefab;
+    private readonly NetworkObject botPrefab;
     public NetworkServer NetworkServer { get; private set; }
     private readonly GameSessionService sessionService = new GameSessionService();
     private const int MaxConnections = 8;
     private const string GameSceneName = "PlayScene";
 
-    public HostGameManager(NetworkObject playerPrefab)
+    public HostGameManager(NetworkObject playerPrefab, NetworkObject botPrefab)
     {
         this.playerPrefab = playerPrefab;
+        this.botPrefab = botPrefab;
     }
 
     /// <summary>Creates the session (which starts the host) and loads the game scene.</summary>
     public async Task StartHostAsync()
     {
-        NetworkServer = new NetworkServer(NetworkManager.Singleton, playerPrefab);
+        NetworkServer = new NetworkServer(NetworkManager.Singleton, playerPrefab, botPrefab);
 
         UserData hostUserData = new UserData
         {

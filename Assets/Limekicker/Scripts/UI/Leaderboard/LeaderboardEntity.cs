@@ -1,6 +1,4 @@
 using TMPro;
-using Unity.Collections;
-using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
@@ -11,27 +9,20 @@ public class LeaderboardEntity : MonoBehaviour
     [SerializeField] private TextMeshProUGUI displayText;
     [SerializeField] private Color myColor;
 
-    public ulong ClientId { get; private set; }
     public int Points { get; private set; }
 
-    private FixedString32Bytes playerName;
+    private string playerName;
 
-    public void Initialise(ulong clientId, FixedString32Bytes playerName, int points)
+    public void Initialise(string playerName, int points, bool isLocalPlayer)
     {
-        this.ClientId = clientId;
         this.playerName = playerName;
 
-        if (clientId == NetworkManager.Singleton.LocalClientId)
+        if (isLocalPlayer)
         {
             displayText.color = myColor;
         }
 
         UpdatePoints(points);
-    }
-
-    public void Initialise(ulong clientId, string playerName, int points)
-    {
-        Initialise(clientId, new FixedString32Bytes(playerName), points);
     }
 
     public void UpdatePoints(int points)

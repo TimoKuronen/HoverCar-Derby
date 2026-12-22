@@ -72,13 +72,13 @@ public class RoundResultsView : MonoBehaviour, IRoundResultsView
         scoreRows.Clear();
     }
 
-    public void AddScoreRow(ulong clientId, string playerName, int points)
+    public void AddScoreRow(string playerName, int points, bool isLocalPlayer)
     {
         if (leaderboardEntityPrefab == null || scoreContainer == null)
             return;
 
         LeaderboardEntity row = Instantiate(leaderboardEntityPrefab, scoreContainer);
-        row.Initialise(clientId, playerName, points);
+        row.Initialise(playerName, points, isLocalPlayer);
         scoreRows.Add(row);
     }
 
