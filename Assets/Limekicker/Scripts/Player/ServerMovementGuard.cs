@@ -50,9 +50,9 @@ public class ServerMovementGuard : NetworkBehaviour
         mover = GetComponent<HoverCarMover>();
         playerController = GetComponent<PlayerController>();
 
-        bool isBot = GetComponent<BotPlayerController>() != null;
-        bool isHostCar = IsOwner;
-        if (!IsServer || isBot || isHostCar || mover == null || playerController == null)
+        // The server owns the host's car and every bot.
+        bool isServerCar = IsOwner;
+        if (!IsServer || isServerCar || mover == null || playerController == null)
         {
             enabled = false;
             return;

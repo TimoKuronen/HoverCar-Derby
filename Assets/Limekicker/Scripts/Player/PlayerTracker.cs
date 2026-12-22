@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Unity.Netcode;
 
 /// <summary>
@@ -29,58 +28,18 @@ public class PlayerTracker : IDisposable
 
     public void RemovePlayer(ulong networkObjectId)
     {
-        if (!players.TryGetValue(networkObjectId, out NetworkObject playerObject))
+        if (!players.Remove(networkObjectId))
             return;
-
-        ulong scoreClientId = networkObjectId;
-        if (playerObject.TryGetComponent<PlayerController>(out PlayerController controller))
-            scoreClientId = controller.IsBot ? controller.NetworkObjectId : controller.OwnerClientId;
-
-        players.Remove(networkObjectId);
 
         EventBus<PlayerRemovedEvent>.Raise(new PlayerRemovedEvent
         {
-            ClientId = scoreClientId,
             NetworkObjectId = networkObjectId
         });
     }
 
-    /// <summary>
-    /// Gets a player NetworkObject by their OwnerClientId (connection ID).
-    /// Note: This works for real players. For bots, use GetPlayerByNetworkObjectId instead.
-    /// </summary>
-    public NetworkObject GetPlayerByID(ulong clientId)
-    {
-        return players.Values.FirstOrDefault(p => p.OwnerClientId == clientId);
-    }
-
-    /// <summary>
-    /// Gets a player NetworkObject by their NetworkObjectId.
-    /// Use this when you have a NetworkObjectId (e.g., from another NetworkObject).
-    /// </summary>
     public NetworkObject GetPlayerByNetworkObjectId(ulong networkObjectId)
     {
         return players.TryGetValue(networkObjectId, out var player) ? player : null;
-    }
-
-    /// <summary>
-    /// Gets a player by the ID used in scoring (OwnerClientId for real players, NetworkObjectId for bots).
-    /// Use this when resolving the leading player from ScoreManager for victory cinematic.
-    /// </summary>
-    public NetworkObject GetPlayerByScoreClientId(ulong scoreClientId)
-    {
-        var byOwner = GetPlayerByID(scoreClientId);
-        if (byOwner != null) return byOwner;
-        return GetPlayerByNetworkObjectId(scoreClientId);
-    }
-
-    /// <summary>
-    /// Gets a player NetworkObject that is NOT owned by the given clientId.
-    /// Note: This works for real players. For bots, use GetPlayerByNetworkObjectId instead.
-    /// </summary>
-    public NetworkObject GetOtherPlayerByID(ulong clientId)
-    {
-        return players.Values.FirstOrDefault(p => p.OwnerClientId != clientId);
     }
 
     public IEnumerable<NetworkObject> GetAllPlayers()

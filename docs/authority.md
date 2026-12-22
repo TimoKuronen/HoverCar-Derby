@@ -25,6 +25,12 @@ Authority assigns each piece of state to either the **server** (referee) or the 
 
 Derby scoring needs trust. Driving needs responsiveness.
 
+## Participant identity
+
+Gameplay identifies a car by its `NetworkObjectId`: damage attackers and victims, collision pairs, score, readiness, HUD rows and results. Client ids identify connections only, in join approval, ownership checks and disconnects. The local player's car is the object Netcode registers as the local player object.
+
+A bot is a separate network prefab, a variant of the player car with `BotPlayerController` on it, so every peer recognizes it. The server owns bots, and they are not player objects.
+
 ## Server path (damage)
 
 1. A car contact reaches the server either from its own physics callback or from the owning client through `ReportCollisionServerRpc`.
@@ -41,7 +47,7 @@ Health and score are written only by the server.
 
 1. Owner reads input and applies hover forces in `FixedUpdate`.
 2. `ClientNetworkTransform` replicates transform to peers.
-3. Bots use the same mover with an inert input service (`isBot`), so they stay in place.
+3. Bots use the same mover on the server with an inert input service (`BotPlayerController`), so they stay in place.
 
 ## Server movement check
 
@@ -64,6 +70,7 @@ The server picks the spawn point farthest from the other cars, repairs the car a
 
 - `Scripts/Networking/Client/ClientNetworkTransform.cs`
 - `Scripts/Player/HoverCarMover.cs`
+- `Scripts/Player/BotPlayerController.cs`
 - `Scripts/Player/ServerMovementGuard.cs`
 - `Scripts/Player/Authority/MovementRules.cs`
 - `Scripts/DamageSystem/ServerPhysicsCollisionHandler.cs`

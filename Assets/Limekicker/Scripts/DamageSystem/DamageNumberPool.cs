@@ -96,11 +96,11 @@ public class DamageNumberPool : MonoBehaviour
     /// </summary>
     /// <param name="worldPosition">World position where damage occurred</param>
     /// <param name="amount">Damage amount</param>
-    /// <param name="attackerClientId">Client ID of the player who dealt damage (ulong.MaxValue for non-player sources)</param>
-    /// <param name="victimClientId">Client ID of the player who received damage (ulong.MaxValue for non-player sources)</param>
-    public void ShowDamageNumber(Vector3 worldPosition, float amount, ulong attackerClientId = ulong.MaxValue, ulong victimClientId = ulong.MaxValue)
+    /// <param name="attackerId">Network object id of the car that dealt damage (ulong.MaxValue for non-player sources)</param>
+    /// <param name="victimId">Network object id of the car that received damage</param>
+    public void ShowDamageNumber(Vector3 worldPosition, float amount, ulong attackerId = ulong.MaxValue, ulong victimId = ulong.MaxValue)
     {
-        if (!ShouldShowDamage(attackerClientId, victimClientId))
+        if (!ShouldShowDamage(attackerId, victimId))
             return;
 
         var text = pool.Take();
@@ -125,7 +125,7 @@ public class DamageNumberPool : MonoBehaviour
     /// <summary>
     /// Determines if damage should be shown to the local client based on ShowMode.
     /// </summary>
-    private bool ShouldShowDamage(ulong attackerClientId, ulong victimClientId)
+    private bool ShouldShowDamage(ulong attackerId, ulong victimId)
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsConnectedClient)
         {
@@ -133,9 +133,9 @@ public class DamageNumberPool : MonoBehaviour
             return visibility == ShowMode.AllPlayers || visibility == ShowMode.Both;
         }
 
-        ulong localClientId = NetworkManager.Singleton.LocalClientId;
-        bool isAttacker = attackerClientId != ulong.MaxValue && attackerClientId == localClientId;
-        bool isVictim = victimClientId != ulong.MaxValue && victimClientId == localClientId;
+        NetworkObject localCar = NetworkManager.Singleton.SpawnManager?.GetLocalPlayerObject();
+        bool isAttacker = localCar != null && attackerId == localCar.NetworkObjectId;
+        bool isVictim = localCar != null && victimId == localCar.NetworkObjectId;
 
         return visibility switch
         {

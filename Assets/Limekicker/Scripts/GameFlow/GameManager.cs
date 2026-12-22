@@ -300,8 +300,7 @@ public class GameManager : NetworkBehaviour, IGameManager
         var ranked = scoreManager.GetRankedPlayersByScore();
         if (ranked == null || ranked.Count == 0)
             return null;
-        var leadingPlayerId = scoreManager.GetLeadingPlayer().ClientId;
-        return PlayerTracker.GetPlayerByScoreClientId(leadingPlayerId);
+        return PlayerTracker.GetPlayerByNetworkObjectId(ranked[0].NetworkObjectId);
     }
 
     public void ReturnToPreviousState()

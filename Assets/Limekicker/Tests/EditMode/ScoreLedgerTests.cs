@@ -47,6 +47,32 @@ public class ScoreLedgerTests
     }
 
     [Test]
+    public void RemovePlayer_LetsAReusedIdStartFromZero()
+    {
+        var ledger = new ScoreLedger();
+        ledger.TryAddPlayer(1);
+        ledger.TryAward(1, 25, out _);
+
+        Assert.IsTrue(ledger.RemovePlayer(1));
+        Assert.IsTrue(ledger.TryAddPlayer(1));
+
+        ledger.TryGetPoints(1, out int points);
+        Assert.AreEqual(0, points);
+    }
+
+    [Test]
+    public void RemovePlayer_DropsItFromTheRanking()
+    {
+        var ledger = new ScoreLedger();
+        ledger.TryAddPlayer(1);
+
+        ledger.RemovePlayer(1);
+
+        Assert.IsEmpty(ledger.GetRanked());
+        Assert.IsFalse(ledger.RemovePlayer(1));
+    }
+
+    [Test]
     public void GetRanked_OrdersHighestFirst()
     {
         var ledger = new ScoreLedger();

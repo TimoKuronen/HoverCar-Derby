@@ -24,11 +24,10 @@ public struct PlayerSpawnedEvent : IEvent
 }
 
 /// <summary>
-/// Carries client and network object ids when a player leaves.
+/// Carries the network object id of a car that left the match.
 /// </summary>
 public struct PlayerRemovedEvent : IEvent
 {
-    public ulong ClientId;
     public ulong NetworkObjectId;
 }
 
@@ -52,11 +51,11 @@ public struct PlayerTeleportedEvent : IEvent
 }
 
 /// <summary>
-/// Reports attacker client id and damage amount dealt.
+/// Reports the attacking car's network object id and the damage amount dealt.
 /// </summary>
 public struct DamageDealtEvent : IEvent
 {
-    public ulong AttackerClientId;
+    public ulong AttackerId;
     public float DamageAmount;
 }
 

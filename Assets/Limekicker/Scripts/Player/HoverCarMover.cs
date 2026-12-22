@@ -29,13 +29,10 @@ public class HoverCarMover : NetworkBehaviour
     private float currentThrust;
     private float currentTurn;
     private bool isReady;
-    private bool isBot;
 
     public override void OnNetworkSpawn()
     {
-        isBot = GetComponent<BotPlayerController>() != null;
-
-        if (!IsOwner && !isBot)
+        if (!IsOwner)
         {
             enabled = false;
             return;
@@ -44,9 +41,7 @@ public class HoverCarMover : NetworkBehaviour
         gameStateChangeEvent = new EventBinding<GameStateChangeEvent>(HandleGameStateChange);
         EventBus<GameStateChangeEvent>.Register(gameStateChangeEvent);
         SyncGameplayReady();
-
-        if (!isBot && IsOwner && inputService == null)
-            TryConstructFromContainer();
+        EnsureInputService();
     }
 
     public override void OnNetworkDespawn()
@@ -58,14 +53,19 @@ public class HoverCarMover : NetworkBehaviour
     private void Start()
     {
         SyncGameplayReady();
-
-        if (!isBot && IsOwner && inputService == null)
-            TryConstructFromContainer();
+        EnsureInputService();
     }
 
     public void Construct(IInputService inputService)
     {
         this.inputService = inputService;
+    }
+
+    // A bot's input comes from BotPlayerController.
+    private void EnsureInputService()
+    {
+        if (IsOwner && inputService == null && !TryGetComponent<BotPlayerController>(out _))
+            TryConstructFromContainer();
     }
 
     private void TryConstructFromContainer()
@@ -98,7 +98,7 @@ public class HoverCarMover : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if ((!IsOwner && !isBot) || !isReady || inputService == null)
+        if (!IsOwner || !isReady || inputService == null)
         {
             throttleHeld = 0f;
             return;

@@ -12,6 +12,7 @@ public class ApplicationController : MonoBehaviour
     [SerializeField] private ClientSingleton clientPrefab;
     [SerializeField] private HostSingleton hostPrefab;
     [SerializeField] private NetworkObject playerPrefab;
+    [SerializeField] private NetworkObject botPrefab;
 
     private async void Start()
     {
@@ -24,7 +25,7 @@ public class ApplicationController : MonoBehaviour
         }
 
         HostSingleton hostSingleton = Instantiate(hostPrefab);
-        hostSingleton.CreateHost(playerPrefab);
+        hostSingleton.CreateHost(playerPrefab, botPrefab);
 
         ClientSingleton clientSingleton = Instantiate(clientPrefab);
         bool authenticated = await clientSingleton.CreateClient();

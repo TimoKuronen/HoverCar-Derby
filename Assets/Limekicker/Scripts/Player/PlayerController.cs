@@ -36,10 +36,13 @@ public class PlayerController : NetworkBehaviour
 
     private int pendingTeleports;
 
+    private void Awake()
+    {
+        IsBot = TryGetComponent<BotPlayerController>(out _);
+    }
+
     public override void OnNetworkSpawn()
     {
-        IsBot = GetComponent<BotPlayerController>() != null;
-
         if (IsServer && !IsBot)
         {
             UserData userdata = HostSingleton.Instance.GameManager.NetworkServer.GetUserData(OwnerClientId);
@@ -49,7 +52,7 @@ public class PlayerController : NetworkBehaviour
                 PlayerName.Value = userdata.userName;
             }
         }
-        else if (IsBot)
+        else if (IsServer)
         {
             PlayerName.Value = new FixedString32Bytes("Bot " + PlayerIndex.Value);
         }
@@ -130,7 +133,7 @@ public class PlayerController : NetworkBehaviour
 
     private void Update()
     {
-        if (!IsBot)
+        if (!IsServer || !IsBot)
             return;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -138,7 +141,7 @@ public class PlayerController : NetworkBehaviour
         {
             EventBus<DamageDealtEvent>.Raise(new DamageDealtEvent
             {
-                AttackerClientId = NetworkObjectId,
+                AttackerId = NetworkObjectId,
                 DamageAmount = 10f
             });
         }

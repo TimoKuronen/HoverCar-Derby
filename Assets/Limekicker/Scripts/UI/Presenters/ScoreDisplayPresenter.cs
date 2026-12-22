@@ -9,7 +9,7 @@ public class ScoreDisplayPresenter : BasePresenter
 {
     private readonly IScoreDisplayView view;
     private readonly IGameManager gameManager;
-    private readonly HashSet<ulong> registeredClientIds = new();
+    private readonly HashSet<ulong> registeredCarIds = new();
     private readonly Dictionary<ulong, PlayerController> trackedControllers = new();
     private readonly Dictionary<ulong, NetworkVariable<int>.OnValueChangedDelegate> scoreChangedCallbacks = new();
     private readonly Dictionary<ulong, NetworkVariable<FixedString32Bytes>.OnValueChangedDelegate> nameChangedCallbacks = new();
@@ -53,7 +53,7 @@ public class ScoreDisplayPresenter : BasePresenter
             UnregisterControllerCallbacks(entry.Key, entry.Value);
 
         trackedControllers.Clear();
-        registeredClientIds.Clear();
+        registeredCarIds.Clear();
         scoreChangedCallbacks.Clear();
         nameChangedCallbacks.Clear();
     }
@@ -81,7 +81,7 @@ public class ScoreDisplayPresenter : BasePresenter
 
     private void HandlePlayerRemoved(PlayerRemovedEvent playerRemovedEvent)
     {
-        UnregisterPlayer(playerRemovedEvent.ClientId);
+        UnregisterPlayer(playerRemovedEvent.NetworkObjectId);
     }
 
     private void RegisterPlayerController(PlayerController controller)
@@ -89,50 +89,50 @@ public class ScoreDisplayPresenter : BasePresenter
         if (controller == null || !controller.IsSpawned)
             return;
 
-        ulong clientId = controller.IsBot ? controller.NetworkObjectId : controller.OwnerClientId;
-        if (!registeredClientIds.Add(clientId))
+        ulong carId = controller.NetworkObjectId;
+        if (!registeredCarIds.Add(carId))
             return;
 
-        trackedControllers[clientId] = controller;
+        trackedControllers[carId] = controller;
 
         NetworkVariable<int>.OnValueChangedDelegate scoreCallback = (_, newScore) =>
-            view.UpdatePlayerScore(clientId, newScore);
+            view.UpdatePlayerScore(carId, newScore);
         NetworkVariable<FixedString32Bytes>.OnValueChangedDelegate nameCallback = (_, newName) =>
-            view.AddPlayer(clientId, newName.ToString(), controller.Score.Value);
+            view.AddPlayer(carId, newName.ToString(), controller.Score.Value, controller.IsLocalPlayer);
 
-        scoreChangedCallbacks[clientId] = scoreCallback;
-        nameChangedCallbacks[clientId] = nameCallback;
+        scoreChangedCallbacks[carId] = scoreCallback;
+        nameChangedCallbacks[carId] = nameCallback;
         controller.Score.OnValueChanged += scoreCallback;
         controller.PlayerName.OnValueChanged += nameCallback;
 
-        view.AddPlayer(clientId, controller.PlayerName.Value.ToString(), controller.Score.Value);
+        view.AddPlayer(carId, controller.PlayerName.Value.ToString(), controller.Score.Value, controller.IsLocalPlayer);
     }
 
-    private void UnregisterPlayer(ulong clientId)
+    private void UnregisterPlayer(ulong carId)
     {
-        if (!registeredClientIds.Remove(clientId))
+        if (!registeredCarIds.Remove(carId))
             return;
 
-        if (trackedControllers.TryGetValue(clientId, out PlayerController controller))
+        if (trackedControllers.TryGetValue(carId, out PlayerController controller))
         {
-            UnregisterControllerCallbacks(clientId, controller);
-            trackedControllers.Remove(clientId);
+            UnregisterControllerCallbacks(carId, controller);
+            trackedControllers.Remove(carId);
         }
 
-        scoreChangedCallbacks.Remove(clientId);
-        nameChangedCallbacks.Remove(clientId);
-        view.RemovePlayer(clientId);
+        scoreChangedCallbacks.Remove(carId);
+        nameChangedCallbacks.Remove(carId);
+        view.RemovePlayer(carId);
     }
 
-    private void UnregisterControllerCallbacks(ulong clientId, PlayerController controller)
+    private void UnregisterControllerCallbacks(ulong carId, PlayerController controller)
     {
         if (controller == null)
             return;
 
-        if (scoreChangedCallbacks.TryGetValue(clientId, out NetworkVariable<int>.OnValueChangedDelegate scoreCallback))
+        if (scoreChangedCallbacks.TryGetValue(carId, out NetworkVariable<int>.OnValueChangedDelegate scoreCallback))
             controller.Score.OnValueChanged -= scoreCallback;
 
-        if (nameChangedCallbacks.TryGetValue(clientId, out NetworkVariable<FixedString32Bytes>.OnValueChangedDelegate nameCallback))
+        if (nameChangedCallbacks.TryGetValue(carId, out NetworkVariable<FixedString32Bytes>.OnValueChangedDelegate nameCallback))
             controller.PlayerName.OnValueChanged -= nameCallback;
     }
 
