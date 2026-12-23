@@ -4162,10 +4162,10 @@ MonoBehaviour:
   lightCollisionCue: {fileID: 11400000, guid: ec87f1d6dd1dd5c439c7a740bb0bac72, type: 2}
   mediumCollisionCue: {fileID: 11400000, guid: 3c6eb1b11d9b30b4eaeae26e2664ba11, type: 2}
   heavyCollisionCue: {fileID: 11400000, guid: 498bdbd16f7d56f4eb88f4bc6f1967b7, type: 2}
-  collectibleCollectedCue: {fileID: 0}
+  collectibleCollectedCue: {fileID: 11400000, guid: 8b39e211b280f044bb26b2acaa1c3f54, type: 2}
   minCollisionVelocity: 3
-  mediumCollisionThreshold: 8
-  heavyCollisionThreshold: 15
+  mediumCollisionThreshold: 10
+  heavyCollisionThreshold: 18
   collisionCooldown: 0.2
   audioSource: {fileID: 3590478069542590731}
 --- !u!114 &910860337182318531

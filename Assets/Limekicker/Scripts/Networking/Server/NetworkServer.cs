@@ -4,14 +4,11 @@ using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// Server-side connection approval, user tracking, and player spawn orchestration.
+/// Server-side connection approval and user tracking.
 /// </summary>
 public class NetworkServer : INetworkServer, IDisposable
 {
     private NetworkManager networkManager;
-
-    public NetworkObject PlayerPrefab { get; private set; }
-    public NetworkObject BotPrefab { get; private set; }
 
     public event Action<UserData> OnUserJoined;
     public event Action<UserData> OnUserLeft;
@@ -19,11 +16,9 @@ public class NetworkServer : INetworkServer, IDisposable
     private Dictionary<ulong, string> clientIdToAuth = new Dictionary<ulong, string>();
     private Dictionary<string, UserData> authIdToUserData = new Dictionary<string, UserData>();
 
-    public NetworkServer(NetworkManager networkManager, NetworkObject playerPrefab, NetworkObject botPrefab)
+    public NetworkServer(NetworkManager networkManager)
     {
         this.networkManager = networkManager;
-        this.PlayerPrefab = playerPrefab;
-        this.BotPrefab = botPrefab;
 
         networkManager.ConnectionApprovalCallback += ApprovalCheck;
         networkManager.OnServerStarted += OnNetworkReady;

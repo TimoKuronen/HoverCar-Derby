@@ -1,4 +1,3 @@
-using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
@@ -31,9 +30,9 @@ public class HostSingleton : MonoBehaviour
     }
 
     /// <summary>Creates HostGameManager for client-hosted games.</summary>
-    public void CreateHost(NetworkObject playerPrefab, NetworkObject botPrefab)
+    public void CreateHost()
     {
-        GameManager = new HostGameManager(playerPrefab, botPrefab);
+        GameManager = new HostGameManager();
     }
 
     private void OnDestroy()

@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using VContainer;
 
 /// <summary>
 /// NetworkBehaviour component that syncs damage events from server to clients
@@ -8,6 +9,14 @@ using UnityEngine;
 [RequireComponent(typeof(NetworkObject))]
 public class DamageNumberSync : NetworkBehaviour
 {
+    private DamageNumberPool damageNumberPool;
+
+    [Inject]
+    public void Construct(DamageNumberPool damageNumberPool)
+    {
+        this.damageNumberPool = damageNumberPool;
+    }
+
     /// <summary>
     /// Called by server to display a damage number on all relevant clients.
     /// </summary>
@@ -26,10 +35,6 @@ public class DamageNumberSync : NetworkBehaviour
     [ClientRpc]
     private void ShowDamageNumberClientRpc(Vector3 worldPosition, float damageAmount, ulong attackerId, ulong victimId)
     {
-        DamageNumberPool pool = DamageNumberPool.Instance;
-        if (pool != null)
-        {
-            pool.ShowDamageNumber(worldPosition, damageAmount, attackerId, victimId);
-        }
+        damageNumberPool.ShowDamageNumber(worldPosition, damageAmount, attackerId, victimId);
     }
 }

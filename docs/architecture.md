@@ -118,7 +118,7 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 |----------|------------|
 | Host / join | `MainMenuView` / `MainMenuPresenter` → `NetworkSession` → Host/Client game managers |
 | Session browser | `LobbiesView` / `LobbiesPresenter` → `NetworkSession` |
-| Player spawn | `PlayerSpawnManager`; respawn point choice in `SpawnSelection` (`Limekicker.Spawning` assembly) |
+| Player spawn | `PlayerSpawnManager`; cars are built by `CarFactory`; respawn point choice in `SpawnSelection` (`Limekicker.Spawning` assembly) |
 | Movement check | `ServerMovementGuard`; rules in `MovementRules` and `MovementViolationLog` (`Limekicker.MovementAuthority` assembly) |
 | Round start/end | `GameManager` + `MatchTimerDisplaySync` + `GameStates/*` |
 | Pause | `MatchPauseController` via `IGameManager.TogglePause` |
@@ -129,6 +129,10 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Player notifications | `SessionNotifications` + `NotificationConsoleView` |
 | Debug log panel | `RuntimeConsoleView` |
 
+## Car creation
+
+`GameLifetimeScope` holds the player and bot prefabs, and `CarFactory` creates every car through that scope's container. The server calls it directly from `PlayerSpawnManager`. On clients, Netcode calls the prefab handlers the factory registers when PlayScene loads. Car components therefore receive input, audio, match state and effect pools before they awake, on every peer. The handlers are removed with the scene.
+
 ## Prefabs (high level)
 
 | Prefab | Purpose |
@@ -136,6 +140,7 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | `Networking/HostManager` | Host singleton wiring |
 | `Networking/ClientManager` | Client singleton wiring |
 | `Hover Car_Player Variant` | Networked player car |
+| `Hover Car_Bot Variant` | Server-owned bot car, a variant of the player car |
 | `GameManager` | Match flow (NetworkBehaviour) |
 | `GameUiCanvas` | HUD, pause/settings/results, scoreboard; `GameplayHudPresenter` toggles driving HUD by match state |
 | `Prefabs/UI/RuntimeConsolePanel` | Error/exception log UI |

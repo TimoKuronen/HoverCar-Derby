@@ -35,32 +35,9 @@ public class DamageNumberPool : MonoBehaviour
 
     private InstancePool<TextMeshProUGUI> pool;
     private Camera cam;
-    private static DamageNumberPool instance;
-
-    public static DamageNumberPool Instance
-    {
-        get
-        {
-            if (instance == null)
-            {
-                instance = FindFirstObjectByType<DamageNumberPool>();
-            }
-            return instance;
-        }
-    }
 
     void Awake()
     {
-        if (instance == null)
-        {
-            instance = this;
-        }
-        else if (instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         Init();
     }
 
@@ -187,12 +164,5 @@ public class DamageNumberPool : MonoBehaviour
 
         text.gameObject.SetActive(false);
         pool.Return(text);
-    }
-    void OnDestroy()
-    {
-        if (instance == this)
-        {
-            instance = null;
-        }
     }
 }

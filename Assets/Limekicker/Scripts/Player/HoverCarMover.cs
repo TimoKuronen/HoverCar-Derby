@@ -22,6 +22,7 @@ public class HoverCarMover : NetworkBehaviour
             : float.PositiveInfinity;
 
     private IInputService inputService;
+    private IGameManager gameManager;
     private EventBinding<GameStateChangeEvent> gameStateChangeEvent;
 
     private float throttleHeld;
@@ -29,6 +30,13 @@ public class HoverCarMover : NetworkBehaviour
     private float currentThrust;
     private float currentTurn;
     private bool isReady;
+
+    [Inject]
+    public void Construct(IInputService inputService, IGameManager gameManager)
+    {
+        this.inputService = inputService;
+        this.gameManager = gameManager;
+    }
 
     public override void OnNetworkSpawn()
     {
@@ -40,8 +48,7 @@ public class HoverCarMover : NetworkBehaviour
 
         gameStateChangeEvent = new EventBinding<GameStateChangeEvent>(HandleGameStateChange);
         EventBus<GameStateChangeEvent>.Register(gameStateChangeEvent);
-        SyncGameplayReady();
-        EnsureInputService();
+        isReady = gameManager.CurrentGameState is PlayState;
     }
 
     public override void OnNetworkDespawn()
@@ -50,39 +57,12 @@ public class HoverCarMover : NetworkBehaviour
         base.OnNetworkDespawn();
     }
 
-    private void Start()
-    {
-        SyncGameplayReady();
-        EnsureInputService();
-    }
-
-    public void Construct(IInputService inputService)
+    /// <summary>
+    /// Replaces the local player's input, for cars that are driven by something else.
+    /// </summary>
+    public void SetInputService(IInputService inputService)
     {
         this.inputService = inputService;
-    }
-
-    // A bot's input comes from BotPlayerController.
-    private void EnsureInputService()
-    {
-        if (IsOwner && inputService == null && !TryGetComponent<BotPlayerController>(out _))
-            TryConstructFromContainer();
-    }
-
-    private void TryConstructFromContainer()
-    {
-        var bootstrapScope = FindFirstObjectByType<BootstrapLifetimeScope>();
-        if (bootstrapScope != null)
-        {
-            try
-            {
-                var container = bootstrapScope.Container;
-                Construct(container.Resolve<IInputService>());
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError($"[HoverCarMover] Failed to resolve IInputService from container: {ex.Message}");
-            }
-        }
     }
 
     private void HandleGameStateChange(GameStateChangeEvent @event)
@@ -90,15 +70,9 @@ public class HoverCarMover : NetworkBehaviour
         isReady = @event.NewState is PlayState;
     }
 
-    private void SyncGameplayReady()
-    {
-        GameManager gameManager = FindFirstObjectByType<GameManager>();
-        isReady = gameManager != null && gameManager.CurrentGameState is PlayState;
-    }
-
     private void FixedUpdate()
     {
-        if (!IsOwner || !isReady || inputService == null)
+        if (!IsOwner || !isReady)
         {
             throttleHeld = 0f;
             return;

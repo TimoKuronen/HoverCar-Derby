@@ -43,8 +43,8 @@ MonoBehaviour:
   <ReverseDelaySeconds>k__BackingField: 0.3
   <ReverseAcceleration>k__BackingField: 15
   <MaxReverseSpeed>k__BackingField: 8
-  <TurnStrength>k__BackingField: 15
-  <MaxAngularVelocity>k__BackingField: 80
+  <TurnStrength>k__BackingField: 12
+  <MaxAngularVelocity>k__BackingField: 70
   acceleration: 3
   maxSpeed: 5
   endurance: 1

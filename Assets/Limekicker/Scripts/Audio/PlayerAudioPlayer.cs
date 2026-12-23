@@ -54,7 +54,7 @@ public class PlayerAudioPlayer : NetworkBehaviour
     {
         base.OnNetworkSpawn();
 
-        if (IsOwner)
+        if (IsLocalPlayer)
         {
             collectibleEventBinding = new EventBinding<CollectibleCollectedEvent>(OnCollectibleCollected);
             EventBus<CollectibleCollectedEvent>.Register(collectibleEventBinding);
@@ -73,7 +73,7 @@ public class PlayerAudioPlayer : NetworkBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (!IsOwner)
+        if (!IsLocalPlayer)
             return;
 
         if (Time.time - lastCollisionSoundTime < collisionCooldown)
@@ -105,7 +105,7 @@ public class PlayerAudioPlayer : NetworkBehaviour
     {
         AudioCue cueToPlay = GetCollisionCue(intensity);
         
-        if (cueToPlay != null && audioSource != null && audioService != null)
+        if (cueToPlay != null && audioSource != null)
         {
             audioService.Play(cueToPlay, audioSource);
         }
@@ -127,7 +127,7 @@ public class PlayerAudioPlayer : NetworkBehaviour
         if (collectibleEvent.CollectorNetworkObjectId != NetworkObjectId)
             return;
 
-        if (collectibleCollectedCue != null && audioSource != null && audioService != null)
+        if (collectibleCollectedCue != null && audioSource != null)
         {
             audioService.Play(collectibleCollectedCue, audioSource);
         }

@@ -33,7 +33,7 @@ public class BotPlayerController : NetworkBehaviour
 
         if (hoverCarMover != null)
         {
-            hoverCarMover.Construct(botInputService);
+            hoverCarMover.SetInputService(botInputService);
         }
 
         isInitialized = true;

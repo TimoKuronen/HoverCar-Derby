@@ -54,12 +54,12 @@ public class GameManager : NetworkBehaviour, IGameManager
     public double PhaseStartServerTime => phaseStartServerTime.Value;
 
     [Inject]
-    public void Construct(IScoreManager scoreManager, IInputService inputService)
+    public void Construct(IScoreManager scoreManager, CarFactory carFactory)
     {
         this.scoreManager = scoreManager;
 
         PlayerTracker = new PlayerTracker();
-        playerSpawnManager = new PlayerSpawnManager(inputService, this);
+        playerSpawnManager = new PlayerSpawnManager(carFactory, this);
         pauseController = new MatchPauseController(() => currentState, ChangeState);
         timerDisplaySync = new MatchTimerDisplaySync(
             context,

@@ -8,6 +8,8 @@ using VContainer.Unity;
 [DefaultExecutionOrder(-100)]
 public class GameLifetimeScope : LifetimeScope
 {
+    [SerializeField] private CarPrefabs carPrefabs;
+
     protected override void Configure(IContainerBuilder builder)
     {
         builder.Register<IScoreManager, ScoreManager>(Lifetime.Scoped);
@@ -16,6 +18,11 @@ public class GameLifetimeScope : LifetimeScope
         builder.RegisterComponent(gameManager)
                .AsImplementedInterfaces()
                .AsSelf();
+
+        builder.RegisterComponentInHierarchy<DamageNumberPool>();
+        builder.RegisterComponentInHierarchy<VFXImpactPool>();
+        builder.Register<CarFactory>(Lifetime.Scoped).WithParameter(carPrefabs);
+        builder.RegisterBuildCallback(resolver => resolver.Resolve<CarFactory>().RegisterPrefabHandlers());
 
         builder.RegisterEntryPoint<PlayerSpawnManager>(Lifetime.Scoped);
         builder.RegisterEntryPoint<GameUiPresenterBootstrap>(Lifetime.Scoped);

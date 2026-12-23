@@ -240,7 +240,7 @@ MonoBehaviour:
     pathColor: {r: 0, g: 1, b: 0, a: 1}
     inactivePathColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     width: 0.2
-  m_Looped: 0
+  m_Looped: 1
   m_Waypoints:
   - position: {x: 0, y: 0, z: -5}
     roll: 0
@@ -259,7 +259,7 @@ Transform:
   m_GameObject: {fileID: 95684396}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -22.3, y: 20.46, z: 52.6}
+  m_LocalPosition: {x: -41.7, y: 20.46, z: 38.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2278,6 +2278,9 @@ MonoBehaviour:
   autoInjectGameObjects:
   - {fileID: 463228318}
   - {fileID: 1845747795}
+  carPrefabs:
+    <Player>k__BackingField: {fileID: -7706482411645960339, guid: b31427531b7741845bf2a99e6741dd52, type: 3}
+    <Bot>k__BackingField: {fileID: 6292001505837686503, guid: 390a578d6238a4d43ab27dbf043e1ee1, type: 3}
 --- !u!4 &639131644
 Transform:
   m_ObjectHideFlags: 0
@@ -3066,8 +3069,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.04810806, y: 0.9468377, z: -0.16904478, w: 0.26945835}
-  m_LocalPosition: {x: -22.3, y: 20.46, z: 47.6}
+  m_LocalRotation: {x: 0.083522685, y: 0.8351458, z: -0.13228168, w: 0.52731127}
+  m_LocalPosition: {x: -41.7, y: 20.46, z: 33.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5519,6 +5522,8 @@ MonoBehaviour:
   distance: 8
   height: 3
   rotationSpeed: 15
+  headingSmoothTime: 0.25
+  positionSmoothTime: 0.12
   minTiltAngle: 5
   maxTiltAngle: 15
   maxSpeedForTilt: 45
@@ -7007,7 +7012,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2080392346}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.048108056, y: 0.9468378, z: -0.1690448, w: 0.26945835}
+  m_LocalRotation: {x: 0.083522685, y: 0.8351457, z: -0.13228165, w: 0.52731127}
   m_LocalPosition: {x: -16.890797, y: 7.316831, z: 23.831812}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

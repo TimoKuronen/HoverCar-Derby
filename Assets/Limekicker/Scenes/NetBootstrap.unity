@@ -433,8 +433,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   clientPrefab: {fileID: 3922529221163718546, guid: 63e3106709604fd4495d09da64ecc4a0, type: 3}
   hostPrefab: {fileID: 6762569628791615224, guid: cad89ae0fc75f1f4cba9ae0ae73593f8, type: 3}
-  playerPrefab: {fileID: -7706482411645960339, guid: b31427531b7741845bf2a99e6741dd52, type: 3}
-  botPrefab: {fileID: 6292001505837686503, guid: 390a578d6238a4d43ab27dbf043e1ee1, type: 3}
 --- !u!4 &831872221
 Transform:
   m_ObjectHideFlags: 0

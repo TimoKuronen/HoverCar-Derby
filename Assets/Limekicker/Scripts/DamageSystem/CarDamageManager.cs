@@ -77,14 +77,7 @@ public class CarDamageManager : NetworkBehaviour
         OnCarDamaged.Invoke(damagePosition);
         Debug.Log($"[CarDamageManager] Car took {damage} damage");
 
-        if (damageNumberSync != null)
-        {
-            damageNumberSync.ShowDamageNumberRpc(damagePosition, damage, attackerId, victimId);
-        }
-        else if (DamageNumberPool.Instance != null)
-        {
-            DamageNumberPool.Instance.ShowDamageNumber(damagePosition, damage, attackerId, victimId);
-        }
+        damageNumberSync.ShowDamageNumberRpc(damagePosition, damage, attackerId, victimId);
 
         if (attackerId != ulong.MaxValue && damage > 0)
         {
