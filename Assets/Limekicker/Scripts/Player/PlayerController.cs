@@ -5,6 +5,7 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using VContainer;
 
 /// <summary>
 /// Networked player identity with camera, score, and spawn lifecycle.
@@ -34,7 +35,14 @@ public class PlayerController : NetworkBehaviour
         NetworkVariableWritePermission.Server
     );
 
+    private IGameManager gameManager;
     private int pendingTeleports;
+
+    [Inject]
+    public void Construct(IGameManager gameManager)
+    {
+        this.gameManager = gameManager;
+    }
 
     private void Awake()
     {
@@ -89,12 +97,10 @@ public class PlayerController : NetworkBehaviour
 
         if (IsServer)
         {
-            var gameManager = FindFirstObjectByType<GameManager>();
-            gameManager?.UnregisterParticipant(NetworkObjectId);
+            gameManager.UnregisterParticipant(NetworkObjectId);
         }
 
-        var trackerGameManager = FindFirstObjectByType<GameManager>();
-        trackerGameManager?.PlayerTracker?.RemovePlayer(NetworkObjectId);
+        gameManager.PlayerTracker?.RemovePlayer(NetworkObjectId);
 
         EventBus<GameStateChangeEvent>.Unregister(gameStateChangeEvent);
     }
@@ -169,9 +175,7 @@ public class PlayerController : NetworkBehaviour
         if (!IsOwner || IsBot)
             yield break;
 
-        var gameManager = FindFirstObjectByType<GameManager>();
-        if (gameManager != null)
-            gameManager.ReportPlayerReadyServerRpc(NetworkObjectId);
+        gameManager.ReportPlayerReadyServerRpc(NetworkObjectId);
     }
 
     private void HandleGameStateChange(GameStateChangeEvent @event)
@@ -187,11 +191,7 @@ public class PlayerController : NetworkBehaviour
         if (!IsOwner || IsBot)
             yield break;
 
-        var manager = FindFirstObjectByType<GameManager>();
-        if (manager == null)
-            yield break;
-
-        if (manager.CurrentMatchPhase is RaceContext.MatchPhase.Countdown
+        if (gameManager.CurrentMatchPhase is RaceContext.MatchPhase.Countdown
             or RaceContext.MatchPhase.Playing
             or RaceContext.MatchPhase.Completed)
         {

@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using VContainer;
 
 /// <summary>
 /// Follow camera for the local player's hover car during countdown and play. Drives the transform of
@@ -24,17 +25,21 @@ public class SimpleHoverChaseCam : MonoBehaviour
     private Vector3 velocity;
     private float heading;
     private float headingVelocity;
-    private GameManager gameManager;
+    private IGameManager gameManager;
     private Transform target;
     private Rigidbody targetRigidbody;
     private EventBinding<GameStateChangeEvent> gameStateChangeEvent;
     private EventBinding<PlayerSpawnedEvent> playerSpawnedEvent;
     private EventBinding<PlayerTeleportedEvent> playerTeleportedEvent;
 
+    [Inject]
+    public void Construct(IGameManager gameManager)
+    {
+        this.gameManager = gameManager;
+    }
+
     private void Start()
     {
-        gameManager = FindFirstObjectByType<GameManager>();
-
         gameStateChangeEvent = new EventBinding<GameStateChangeEvent>(HandleGameStateChange);
         EventBus<GameStateChangeEvent>.Register(gameStateChangeEvent);
 
@@ -120,7 +125,7 @@ public class SimpleHoverChaseCam : MonoBehaviour
         targetRigidbody = newTarget.GetComponent<Rigidbody>();
 
         // A player joining mid-round has no state change to hand it the view.
-        if (gameManager != null && gameManager.CurrentMatchPhase == RaceContext.MatchPhase.Playing)
+        if (gameManager.CurrentMatchPhase == RaceContext.MatchPhase.Playing)
             gameManager.Context.ActivateRaceCamera();
 
         ForceUpdatePosition();

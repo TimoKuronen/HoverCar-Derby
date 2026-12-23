@@ -1,6 +1,7 @@
 using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using VContainer;
 
 /// <summary>
 /// Networked damage and fire particle effects driven by car health state.
@@ -19,9 +20,16 @@ public class CarVFX : NetworkBehaviour
     [SerializeField] private bool useImpactPool = true;
     [SerializeField] private float impactEffectDuration = 2f;
 
+    private VFXImpactPool impactPool;
     private CarDamageManager carDamageManager;
     private EventBinding<PlayerSpawnedEvent> playerSpawnedEvent;
     private bool isVFXWarmedUp = false;
+
+    [Inject]
+    public void Construct(VFXImpactPool impactPool)
+    {
+        this.impactPool = impactPool;
+    }
 
     public override void OnNetworkDespawn()
     {
@@ -172,13 +180,13 @@ public class CarVFX : NetworkBehaviour
 
     private void PlayDamageVFXLocal(Vector3 damagePosition, float healthPercentage)
     {
-        if (useImpactPool && VFXImpactPool.Instance != null)
+        if (useImpactPool)
         {
-            ParticleSystem impactEffect = VFXImpactPool.Instance.GetImpactEffect();
+            ParticleSystem impactEffect = impactPool.GetImpactEffect();
             impactEffect.transform.position = damagePosition;
             impactEffect.Play();
 
-            VFXImpactPool.Instance.ReturnToPoolAfterDelay(impactEffect, impactEffectDuration);
+            impactPool.ReturnToPoolAfterDelay(impactEffect, impactEffectDuration);
         }
 
         if (damageSmokeVFXs == null || damageSmokeVFXs.Length < 3)

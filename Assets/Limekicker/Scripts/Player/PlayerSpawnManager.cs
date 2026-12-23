@@ -11,17 +11,17 @@ using UnityEngine;
 public class PlayerSpawnManager : IDisposable
 {
     private INetworkServer networkServer;
-    private readonly IInputService inputService;
+    private readonly CarFactory carFactory;
     private readonly IGameManager gameManager;
 
     private SpawnPointService spawnPointService = new();
     private HashSet<ulong> spawnedClientIds = new();
     private bool botSpawned = false;
 
-    public PlayerSpawnManager(IInputService inputService, IGameManager gameManager)
+    public PlayerSpawnManager(CarFactory carFactory, IGameManager gameManager)
     {
         this.gameManager = gameManager;
-        this.inputService = inputService;
+        this.carFactory = carFactory;
     }
 
     public IEnumerator Initialize()
@@ -102,9 +102,9 @@ public class PlayerSpawnManager : IDisposable
             return;
 
         var server = ResolveNetworkServer();
-        if (server == null || server.PlayerPrefab == null)
+        if (server == null)
         {
-            Debug.LogWarning("[PlayerSpawnManager] NetworkServer or PlayerPrefab is null; aborting spawn.");
+            Debug.LogWarning("[PlayerSpawnManager] NetworkServer is null; aborting spawn.");
             return;
         }
 
@@ -131,7 +131,7 @@ public class PlayerSpawnManager : IDisposable
         spawnedClientIds.Add(clientId);
 
         int playerIndex = GetLowestUnusedPlayerIndex();
-        var instance = UnityEngine.Object.Instantiate(server.PlayerPrefab);
+        var instance = carFactory.CreatePlayerCar();
         instance.gameObject.SetActive(false);
 
         var spawnData = spawnPointService.GetRandomUnusedSpawnPoint(instance);
@@ -204,17 +204,9 @@ public class PlayerSpawnManager : IDisposable
 
         botSpawned = true;
 
-        var server = ResolveNetworkServer();
-        if (server == null || server.BotPrefab == null)
-        {
-            Debug.LogWarning("[PlayerSpawnManager] Cannot spawn bot: NetworkServer or BotPrefab is null.");
-            botSpawned = false;
-            return;
-        }
-
         int botIndex = GetLowestUnusedPlayerIndex();
 
-        var botInstance = UnityEngine.Object.Instantiate(server.BotPrefab);
+        var botInstance = carFactory.CreateBotCar();
 
         var spawnData = spawnPointService.GetRandomUnusedSpawnPoint(botInstance);
         if (spawnData == null)

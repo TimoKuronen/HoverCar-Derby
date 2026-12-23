@@ -1,4 +1,3 @@
-using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
@@ -11,8 +10,6 @@ public class ApplicationController : MonoBehaviour
 
     [SerializeField] private ClientSingleton clientPrefab;
     [SerializeField] private HostSingleton hostPrefab;
-    [SerializeField] private NetworkObject playerPrefab;
-    [SerializeField] private NetworkObject botPrefab;
 
     private async void Start()
     {
@@ -25,7 +22,7 @@ public class ApplicationController : MonoBehaviour
         }
 
         HostSingleton hostSingleton = Instantiate(hostPrefab);
-        hostSingleton.CreateHost(playerPrefab, botPrefab);
+        hostSingleton.CreateHost();
 
         ClientSingleton clientSingleton = Instantiate(clientPrefab);
         bool authenticated = await clientSingleton.CreateClient();

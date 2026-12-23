@@ -13,20 +13,9 @@ public class VFXImpactPool : MonoBehaviour
     [SerializeField] private bool preWarmOnStart = true;
 
     private InstancePool<ParticleSystem> pool;
-    private static VFXImpactPool instance;
 
     void Awake()
     {
-        if (instance == null)
-        {
-            instance = this;
-        }
-        else if (instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         InitializePool();
     }
 
@@ -35,26 +24,6 @@ public class VFXImpactPool : MonoBehaviour
         if (preWarmOnStart)
         {
             PreWarmPool();
-        }
-    }
-
-    void OnDestroy()
-    {
-        if (instance == this)
-        {
-            instance = null;
-        }
-    }
-
-    public static VFXImpactPool Instance
-    {
-        get
-        {
-            if (instance == null)
-            {
-                instance = FindFirstObjectByType<VFXImpactPool>();
-            }
-            return instance;
         }
     }
 

@@ -37,11 +37,12 @@ public class ScoreDisplayView : MonoBehaviour, IScoreDisplayView
 
     public void RemovePlayer(ulong carId)
     {
-        if (!playerScores.TryGetValue(carId, out LeaderboardEntity entity))
+        if (!playerScores.Remove(carId, out LeaderboardEntity entity))
             return;
 
-        Destroy(entity.gameObject);
-        playerScores.Remove(carId);
+        // A scene unload can destroy the row before the car that owns it despawns.
+        if (entity != null)
+            Destroy(entity.gameObject);
     }
 
     public void ResetToGamePosition()
