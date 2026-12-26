@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Scene singleton that owns the host game manager lifecycle.
+/// Scene-independent access point to the host game manager, which the bootstrap container owns.
 /// </summary>
 public class HostSingleton : MonoBehaviour
 {
@@ -29,14 +29,8 @@ public class HostSingleton : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    /// <summary>Creates HostGameManager for client-hosted games.</summary>
-    public void CreateHost()
+    public void Initialize(HostGameManager gameManager)
     {
-        GameManager = new HostGameManager();
-    }
-
-    private void OnDestroy()
-    {
-        GameManager?.Dispose();
+        GameManager = gameManager;
     }
 }

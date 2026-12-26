@@ -50,22 +50,21 @@ public static class NetworkSession
     }
 
     /// <summary>
-    /// Host shuts down via HostGameManager; client disconnects via ClientGameManager.
+    /// Host shuts down via HostGameManager; client disconnects via ClientGameManager. The network stops and the
+    /// menu loads at once; the task completes when the session is closed.
     /// </summary>
-    public static void LeaveGame()
+    public static Task ReturnToMainMenuAsync()
     {
-        if (IsHostActive && IsHostInitialized)
-        {
-            HostSingleton.Instance.GameManager.Shutdown();
-        }
+        Task hostShutdown = IsHostActive && IsHostInitialized
+            ? HostSingleton.Instance.GameManager.ShutdownAsync()
+            : Task.CompletedTask;
 
-        if (IsClientInitialized)
-        {
-            ClientSingleton.Instance.GameManager.Disconnect();
-        }
+        Task clientDisconnect = IsClientInitialized
+            ? ClientSingleton.Instance.GameManager.DisconnectAsync()
+            : Task.CompletedTask;
+
+        return Task.WhenAll(hostShutdown, clientDisconnect);
     }
-
-    public static void ReturnToMainMenu() => LeaveGame();
 
     /// <summary>
     /// Host reloads PlayScene through NGO so clients follow; client loads locally as fallback.

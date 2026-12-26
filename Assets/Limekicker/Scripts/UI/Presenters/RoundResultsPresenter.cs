@@ -135,8 +135,8 @@ public class RoundResultsPresenter : BasePresenter
         NetworkSession.RestartCurrentMatch();
     }
 
-    private void HandleMainMenuClicked()
+    private async void HandleMainMenuClicked()
     {
-        NetworkSession.ReturnToMainMenu();
+        await NetworkSession.ReturnToMainMenuAsync();
     }
 }

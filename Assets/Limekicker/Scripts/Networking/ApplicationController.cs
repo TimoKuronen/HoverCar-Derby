@@ -1,7 +1,8 @@
 using UnityEngine;
+using VContainer;
 
 /// <summary>
-/// NetBootstrap entry: creates the host and client singletons, authenticates, and loads the main menu.
+/// NetBootstrap entry: hands the session managers to their singletons, authenticates, and loads the main menu.
 /// Scene flow is documented in docs/architecture.md.
 /// </summary>
 public class ApplicationController : MonoBehaviour
@@ -10,6 +11,16 @@ public class ApplicationController : MonoBehaviour
 
     [SerializeField] private ClientSingleton clientPrefab;
     [SerializeField] private HostSingleton hostPrefab;
+
+    private HostGameManager hostGameManager;
+    private ClientGameManager clientGameManager;
+
+    [Inject]
+    public void Construct(HostGameManager hostGameManager, ClientGameManager clientGameManager)
+    {
+        this.hostGameManager = hostGameManager;
+        this.clientGameManager = clientGameManager;
+    }
 
     private async void Start()
     {
@@ -21,15 +32,14 @@ public class ApplicationController : MonoBehaviour
             Debug.LogWarning("[ApplicationController] Player name not set, using default 'Player'.");
         }
 
-        HostSingleton hostSingleton = Instantiate(hostPrefab);
-        hostSingleton.CreateHost();
+        Instantiate(hostPrefab).Initialize(hostGameManager);
+        Instantiate(clientPrefab).Initialize(clientGameManager);
 
-        ClientSingleton clientSingleton = Instantiate(clientPrefab);
-        bool authenticated = await clientSingleton.CreateClient();
+        bool authenticated = await clientGameManager.InitAsync();
 
         if (authenticated)
         {
-            clientSingleton.GameManager.GoToMenu();
+            clientGameManager.GoToMenu();
         }
     }
 }

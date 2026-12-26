@@ -2,7 +2,7 @@ using VContainer;
 using VContainer.Unity;
 
 /// <summary>
-/// Registers cross-scene singleton services such as audio and input.
+/// Registers cross-scene singleton services such as audio, input and the network session.
 /// </summary>
 public class BootstrapLifetimeScope : LifetimeScope
 {
@@ -10,6 +10,10 @@ public class BootstrapLifetimeScope : LifetimeScope
     {
         builder.Register<IAudioService, AudioService>(Lifetime.Singleton);
         builder.Register<IInputService, TouchInputService>(Lifetime.Singleton).As<ITickable>();
+
+        builder.Register<GameSessionService>(Lifetime.Singleton);
+        builder.Register<HostGameManager>(Lifetime.Singleton);
+        builder.Register<ClientGameManager>(Lifetime.Singleton);
     }
 
     private new void Awake()
