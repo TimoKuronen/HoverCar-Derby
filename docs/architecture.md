@@ -129,7 +129,7 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Damage | `ServerPhysicsCollisionHandler` applies results; rules in `CollisionDamageCalculator`, owner report checks in `CollisionReportRules`, repeat suppression in `CollisionDeduplicator` (`Limekicker.DamageDecision` assembly) |
 | Score | `ScoreManager` + `DamageDealtEvent`; points held in `ScoreLedger` |
 | PlayScene menus | `GameUiPresenterBootstrap`, pause / round-results presenters |
-| Session leave / rematch | `NetworkSession.ReturnToMainMenu` / `RestartCurrentMatch` |
+| Session leave / rematch | `NetworkSession.ReturnToMainMenuAsync` / `RestartCurrentMatch` |
 | Player notifications | `SessionNotifications` + `NotificationConsoleView` |
 | Debug log panel | `RuntimeConsoleView` |
 
