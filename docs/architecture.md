@@ -88,10 +88,14 @@ UI and gameplay call `NetworkSession` instead of Host/Client singletons directly
 | `QueryAvailableSessionsAsync(count)` | List public sessions that are neither full nor locked |
 | `JoinSessionByIdAsync(id)` | Join a listed session |
 | `LockSessionAsync()` | Host only: stop new players from joining |
-| `LeaveGame()` / `ReturnToMainMenu()` | Host shutdown or client disconnect to MainMenu |
+| `ReturnToMainMenuAsync()` | Host shutdown or client disconnect to MainMenu; completes when the session is closed |
 | `RestartCurrentMatch()` | Despawn all cars, then reload PlayScene for rematch (host NGO / client local); collectibles are destroyed with the scene |
 
-Singletons (`HostSingleton`, `ClientSingleton`) are DontDestroyOnLoad and created at NetBootstrap.
+### Session services
+
+`BootstrapLifetimeScope` is the root container and lives for the whole run. It owns `HostGameManager`, `ClientGameManager` and the `GameSessionService` they share, so one game instance is in one session at a time. Creating or joining a session first waits until the previous one is closed.
+
+`NetBootstrapLifetimeScope` injects the managers into `ApplicationController`, which passes them to `HostSingleton` and `ClientSingleton`. The singletons are DontDestroyOnLoad access points for `NetworkSession`; they do not own the managers.
 
 ## PlayScene menus
 
@@ -101,7 +105,7 @@ Singletons (`HostSingleton`, `ClientSingleton`) are DontDestroyOnLoad and create
 | Round results | `RoundResultsView` | `RoundResultsPresenter` |
 | Live scoreboard | `ScoreDisplayView` | `ScoreDisplayPresenter` |
 
-Composition root: `GameUiPresenterBootstrap` (registered in `GameLifetimeScope`). The on-screen pause button opens pause; the resume button or pause toggle closes it. Leave calls `NetworkSession.ReturnToMainMenu()`. Session actions go through `NetworkSession` only.
+Composition root: `GameUiPresenterBootstrap` (registered in `GameLifetimeScope`). The on-screen pause button opens pause; the resume button or pause toggle closes it. Leave calls `NetworkSession.ReturnToMainMenuAsync()`. Session actions go through `NetworkSession` only.
 
 ## MainMenu
 

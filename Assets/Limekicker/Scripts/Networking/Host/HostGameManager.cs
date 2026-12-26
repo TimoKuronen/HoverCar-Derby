@@ -5,6 +5,7 @@ using Unity.Services.Authentication;
 using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using VContainer;
 
 /// <summary>
 /// Host session bootstrap for client-hosted games.
@@ -19,9 +20,15 @@ public class HostGameManager : IDisposable
 {
     public string joinCode { get; private set; }
     public NetworkServer NetworkServer { get; private set; }
-    private readonly GameSessionService sessionService = new GameSessionService();
+    private readonly GameSessionService sessionService;
     private const int MaxConnections = 8;
     private const string GameSceneName = "PlayScene";
+
+    [Inject]
+    public HostGameManager(GameSessionService sessionService)
+    {
+        this.sessionService = sessionService;
+    }
 
     /// <summary>Creates the session (which starts the host) and loads the game scene.</summary>
     public async Task StartHostAsync()
@@ -68,13 +75,13 @@ public class HostGameManager : IDisposable
     }
 
     /// <summary>Cleans up session and network resources.</summary>
-    public void Dispose()
+    public async void Dispose()
     {
-        Shutdown();
+        await ShutdownAsync();
     }
 
-    /// <summary>Shuts down the network server, then deletes the session.</summary>
-    public async void Shutdown()
+    /// <summary>Shuts down the network server at once, then completes when the session is deleted.</summary>
+    public async Task ShutdownAsync()
     {
         JoinCodeHandoff.Clear();
 

@@ -1,8 +1,7 @@
-using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>
-/// Scene singleton that owns the client game manager lifecycle.
+/// Scene-independent access point to the client game manager, which the bootstrap container owns.
 /// </summary>
 public class ClientSingleton : MonoBehaviour
 {
@@ -26,16 +25,8 @@ public class ClientSingleton : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    /// <summary>Creates ClientGameManager and initializes authentication. Returns true if successful.</summary>
-    public async Task<bool> CreateClient()
+    public void Initialize(ClientGameManager gameManager)
     {
-        GameManager = new ClientGameManager();
-
-        return await GameManager.InitAsync();
-    }
-
-    void OnDestroy()
-    {
-        GameManager?.Dispose();
+        GameManager = gameManager;
     }
 }

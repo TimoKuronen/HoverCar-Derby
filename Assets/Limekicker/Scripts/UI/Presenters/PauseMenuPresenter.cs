@@ -56,8 +56,8 @@ public class PauseMenuPresenter : BasePresenter
             gameManager.ReturnToPreviousState();
     }
 
-    private void HandleGoToMenuClicked()
+    private async void HandleGoToMenuClicked()
     {
-        NetworkSession.ReturnToMainMenu();
+        await NetworkSession.ReturnToMainMenuAsync();
     }
 }

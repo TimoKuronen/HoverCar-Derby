@@ -9,6 +9,7 @@ using Unity.Services.Core;
 using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using VContainer;
 
 /// <summary>
 /// Client authentication, session join, and scene transition orchestration.
@@ -20,10 +21,16 @@ public class ClientGameManager : IDisposable
     private const int RelayConnectTimeoutMs = 15000;
 
     private NetworkClient networkClient;
-    private readonly GameSessionService sessionService = new GameSessionService();
+    private readonly GameSessionService sessionService;
 
     private UserData userData;
     private bool isJoining;
+
+    [Inject]
+    public ClientGameManager(GameSessionService sessionService)
+    {
+        this.sessionService = sessionService;
+    }
 
     /// <summary>Initializes Unity Services, authenticates user, and creates UserData.</summary>
     public async Task<bool> InitAsync()
@@ -222,8 +229,8 @@ public class ClientGameManager : IDisposable
             SessionNotifications.Info("Game loaded.");
     }
 
-    /// <summary>Disconnects from the host, returns to menu and leaves the session.</summary>
-    public async void Disconnect()
+    /// <summary>Disconnects and returns to the menu at once, then completes when the session is left.</summary>
+    public async Task DisconnectAsync()
     {
         networkClient.Disconnect();
         await sessionService.CloseAsync();
