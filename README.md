@@ -23,8 +23,8 @@ Unity multiplayer arena prototype exploring Netcode for GameObjects (NGO), Unity
 
 ```text
 Boot (NetBootstrap)
-  -> Network bootstrap (host and client singletons, auth)
-  -> Session facade (StartHost, JoinByCode, JoinById, Leave)
+  -> Network bootstrap (root container with session services, auth)
+  -> SessionFlow (host, join by code, join from browser, leave)
   -> Match state machine
   -> Gameplay (hover forces, collision scoring, event bus)
 ```
