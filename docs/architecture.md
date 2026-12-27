@@ -104,7 +104,7 @@ Services are injected; nothing looks up a session object. The UI uses `SessionFl
 
 `BootstrapLifetimeScope` is the root container and lives for the whole run. It owns `SessionFlow`, `HostGameManager`, `ClientGameManager`, the `GameSessionService` the managers share, and `LocalPlayerProfile`, which holds the player name and builds the identity sent to a host. The managers share one session service, so one game instance is in one session at a time. Creating or joining a session first waits until the previous one is closed.
 
-`NetBootstrapLifetimeScope` injects the managers into `ApplicationController`, which signs the player in and loads the menu.
+`NetBootstrapLifetimeScope` injects `ClientGameManager` into `ApplicationController`, which signs the player in and loads the menu.
 
 ## PlayScene menus
 
@@ -150,8 +150,6 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 
 | Prefab | Purpose |
 |--------|---------|
-| `Networking/HostManager` | Host singleton wiring |
-| `Networking/ClientManager` | Client singleton wiring |
 | `Hover Car_Player Variant` | Networked player car |
 | `Hover Car_Bot Variant` | Server-owned bot car, a variant of the player car |
 | `GameManager` | Match flow (NetworkBehaviour) |

@@ -431,8 +431,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8033120045eb8e94199ad6ef018fe020, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  clientPrefab: {fileID: 3922529221163718546, guid: 63e3106709604fd4495d09da64ecc4a0, type: 3}
-  hostPrefab: {fileID: 6762569628791615224, guid: cad89ae0fc75f1f4cba9ae0ae73593f8, type: 3}
 --- !u!4 &831872221
 Transform:
   m_ObjectHideFlags: 0
