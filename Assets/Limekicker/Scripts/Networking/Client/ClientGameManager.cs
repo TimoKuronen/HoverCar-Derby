@@ -33,25 +33,29 @@ public class ClientGameManager : IDisposable
         this.playerProfile = playerProfile;
     }
 
-    /// <summary>Initializes Unity Services and signs the player in.</summary>
+    /// <summary>
+    /// Initializes Unity Services and signs the player in. Returns false when either fails; a failed call leaves
+    /// nothing behind, so it can be repeated.
+    /// </summary>
     public async Task<bool> InitAsync()
     {
-        await UnityServices.InitializeAsync();
-
-        networkClient = new NetworkClient(NetworkManager.Singleton);
-
-        AuthenticatorState authenticatorState = await AuthenticatorHandler.DoAuthentication();
-
-        if (authenticatorState == AuthenticatorState.Authenticated)
+        try
         {
-            IsReady = true;
-            return true;
+            await UnityServices.InitializeAsync();
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[ClientGameManager] Unity Services failed to initialize: {e.Message}");
+            return false;
         }
 
-        SessionNotifications.Error(
-            "Authentication failed. Could not sign in.",
-            "Authentication failed. Cannot proceed with ClientGameManager initialization.");
-        return false;
+        AuthenticatorState authenticatorState = await AuthenticatorHandler.DoAuthentication();
+        if (authenticatorState != AuthenticatorState.Authenticated)
+            return false;
+
+        networkClient = new NetworkClient(NetworkManager.Singleton);
+        IsReady = true;
+        return true;
     }
 
     /// <summary>Loads MainMenu scene.</summary>
