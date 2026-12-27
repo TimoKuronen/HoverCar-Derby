@@ -50,7 +50,7 @@ Art and VFX under `Assets/JMO Assets` and `Assets/JC_LP_MegaCity` are third-part
 
 | Scene | Role |
 |-------|------|
-| `NetBootstrap` | App entry; holds the `NetworkManager` (NGO + Unity Transport); signs the player in; loads the menu |
+| `NetBootstrap` | App entry; holds the `NetworkManager` (NGO + Unity Transport); signs the player in, with a retry button when that fails; loads the menu |
 | `MainMenu` | Host, join by code, session browser |
 | `PlayScene` | Arena, GameManager, match loop |
 
@@ -61,6 +61,8 @@ flowchart TD
     A[NetBootstrap] --> D[Root container: session services]
     D --> E[UGS Auth]
     E --> F[MainMenu]
+    E -- failed --> R[Retry button]
+    R --> E
     F --> G[Host / Join by code / Join from browser]
     G --> H[PlayScene]
     H --> I[GameManager phases]
@@ -104,7 +106,7 @@ Services are injected; nothing looks up a session object. The UI uses `SessionFl
 
 `BootstrapLifetimeScope` is the root container and lives for the whole run. It owns `SessionFlow`, `HostGameManager`, `ClientGameManager`, the `GameSessionService` the managers share, and `LocalPlayerProfile`, which holds the player name and builds the identity sent to a host. The managers share one session service, so one game instance is in one session at a time. Creating or joining a session first waits until the previous one is closed.
 
-`NetBootstrapLifetimeScope` injects `ClientGameManager` into `ApplicationController`, which signs the player in and loads the menu.
+`NetBootstrapLifetimeScope` injects `ClientGameManager` into `ApplicationController`, which signs the player in and loads the menu. `SignInView` shows the progress. When Unity Services or the sign-in fails, it shows a message and a retry button, and each retry runs the whole sign-in again.
 
 ## PlayScene menus
 

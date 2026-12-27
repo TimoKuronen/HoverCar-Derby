@@ -2,11 +2,13 @@ using UnityEngine;
 using VContainer;
 
 /// <summary>
-/// NetBootstrap entry: signs the player in and loads the main menu.
+/// NetBootstrap entry: signs the player in and loads the main menu. A failed sign-in can be retried from the boot screen.
 /// Scene flow is documented in docs/architecture.md.
 /// </summary>
 public class ApplicationController : MonoBehaviour
 {
+    [SerializeField] private SignInView signInView;
+
     private ClientGameManager clientGameManager;
 
     [Inject]
@@ -15,15 +17,32 @@ public class ApplicationController : MonoBehaviour
         this.clientGameManager = clientGameManager;
     }
 
-    private async void Start()
+    private void Start()
     {
-        DontDestroyOnLoad(gameObject);
+        signInView.OnRetryClicked += SignIn;
+        SignIn();
+    }
 
-        bool authenticated = await clientGameManager.InitAsync();
+    private void OnDestroy()
+    {
+        if (signInView != null)
+            signInView.OnRetryClicked -= SignIn;
+    }
 
-        if (authenticated)
-        {
+    // The retry button is hidden during an attempt, so attempts do not overlap.
+    private async void SignIn()
+    {
+        signInView.ShowProgress();
+
+        bool signedIn = await clientGameManager.InitAsync();
+
+        // Play mode can end during sign-in.
+        if (this == null)
+            return;
+
+        if (signedIn)
             clientGameManager.GoToMenu();
-        }
+        else
+            signInView.ShowFailure();
     }
 }
