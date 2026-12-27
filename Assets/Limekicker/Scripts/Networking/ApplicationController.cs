@@ -7,8 +7,6 @@ using VContainer;
 /// </summary>
 public class ApplicationController : MonoBehaviour
 {
-    public const string PlayerNameKey = "PlayerName";
-
     [SerializeField] private ClientSingleton clientPrefab;
     [SerializeField] private HostSingleton hostPrefab;
 
@@ -25,12 +23,6 @@ public class ApplicationController : MonoBehaviour
     private async void Start()
     {
         DontDestroyOnLoad(gameObject);
-
-        if (string.IsNullOrEmpty(PlayerPrefs.GetString(PlayerNameKey, string.Empty)))
-        {
-            PlayerPrefs.SetString(PlayerNameKey, "Player");
-            Debug.LogWarning("[ApplicationController] Player name not set, using default 'Player'.");
-        }
 
         Instantiate(hostPrefab).Initialize(hostGameManager);
         Instantiate(clientPrefab).Initialize(clientGameManager);

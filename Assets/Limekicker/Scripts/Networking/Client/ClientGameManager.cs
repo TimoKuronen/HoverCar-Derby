@@ -4,7 +4,6 @@ using System.Text;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
-using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Multiplayer;
 using UnityEngine;
@@ -22,17 +21,19 @@ public class ClientGameManager : IDisposable
 
     private NetworkClient networkClient;
     private readonly GameSessionService sessionService;
+    private readonly LocalPlayerProfile playerProfile;
 
-    private UserData userData;
-    private bool isJoining;
+    /// <summary>True once Unity Services are initialized and the player is signed in.</summary>
+    public bool IsReady { get; private set; }
 
     [Inject]
-    public ClientGameManager(GameSessionService sessionService)
+    public ClientGameManager(GameSessionService sessionService, LocalPlayerProfile playerProfile)
     {
         this.sessionService = sessionService;
+        this.playerProfile = playerProfile;
     }
 
-    /// <summary>Initializes Unity Services, authenticates user, and creates UserData.</summary>
+    /// <summary>Initializes Unity Services and signs the player in.</summary>
     public async Task<bool> InitAsync()
     {
         await UnityServices.InitializeAsync();
@@ -43,12 +44,7 @@ public class ClientGameManager : IDisposable
 
         if (authenticatorState == AuthenticatorState.Authenticated)
         {
-            userData = new UserData
-            {
-                userName = PlayerPrefs.GetString(ApplicationController.PlayerNameKey, "!!Missing Name!!"),
-                userAuthId = AuthenticationService.Instance.PlayerId
-            };
-
+            IsReady = true;
             return true;
         }
 
@@ -83,33 +79,13 @@ public class ClientGameManager : IDisposable
 
     private async Task<bool> JoinAsync(Func<Task<ISession>> join, string failureMessage)
     {
-        if (isJoining)
-        {
-            SessionNotifications.Warn("Already joining a game.");
-            return false;
-        }
-
-        isJoining = true;
-
-        try
-        {
-            return await JoinCoreAsync(join, failureMessage);
-        }
-        finally
-        {
-            isJoining = false;
-        }
-    }
-
-    private async Task<bool> JoinCoreAsync(Func<Task<ISession>> join, string failureMessage)
-    {
         NetworkManager nm = await PrepareClientAsync();
         if (nm == null)
             return false;
 
         try
         {
-            SessionNotifications.Info($"Connecting as {userData.userName}...");
+            SessionNotifications.Info($"Connecting as {playerProfile.Name}...");
             await join();
             return true;
         }
@@ -141,11 +117,11 @@ public class ClientGameManager : IDisposable
             return null;
         }
 
-        if (userData == null)
+        if (!IsReady)
         {
             SessionNotifications.Error(
                 "Not signed in.",
-                "[ClientGameManager] userData is null; authenticate before connecting.");
+                "[ClientGameManager] Cannot connect before the player is signed in.");
             return null;
         }
 
@@ -165,7 +141,7 @@ public class ClientGameManager : IDisposable
         nm.OnClientDisconnectCallback -= HandleClientDisconnect;
         nm.OnClientDisconnectCallback += HandleClientDisconnect;
 
-        string payload = JsonUtility.ToJson(userData);
+        string payload = JsonUtility.ToJson(playerProfile.CreateUserData());
         nm.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(payload);
 
         return nm;

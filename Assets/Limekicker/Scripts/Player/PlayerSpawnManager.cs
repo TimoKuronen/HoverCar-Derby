@@ -13,14 +13,16 @@ public class PlayerSpawnManager : IDisposable
     private INetworkServer networkServer;
     private readonly CarFactory carFactory;
     private readonly IGameManager gameManager;
+    private readonly HostGameManager hostGameManager;
 
     private SpawnPointService spawnPointService = new();
     private HashSet<ulong> spawnedClientIds = new();
     private bool botSpawned = false;
 
-    public PlayerSpawnManager(CarFactory carFactory, IGameManager gameManager)
+    public PlayerSpawnManager(CarFactory carFactory, IGameManager gameManager, HostGameManager hostGameManager)
     {
         this.gameManager = gameManager;
+        this.hostGameManager = hostGameManager;
         this.carFactory = carFactory;
     }
 
@@ -90,7 +92,7 @@ public class PlayerSpawnManager : IDisposable
 
     private INetworkServer ResolveNetworkServer()
     {
-        return NetworkSession.GetNetworkServer();
+        return hostGameManager.NetworkServer;
     }
 
     /// <summary>
@@ -184,8 +186,9 @@ public class PlayerSpawnManager : IDisposable
 
     private static void ApplyDisplayName(PlayerController controller, string userName, int joinOrderOneBased)
     {
-        if (PlayerDisplayNameUtility.ShouldUseJoinOrderName(userName))
-            controller.PlayerName.Value = PlayerDisplayNameUtility.BuildJoinOrderName(joinOrderOneBased);
+        controller.PlayerName.Value = PlayerDisplayNameUtility.ShouldUseJoinOrderName(userName)
+            ? PlayerDisplayNameUtility.BuildJoinOrderName(joinOrderOneBased)
+            : new Unity.Collections.FixedString32Bytes(userName);
     }
 
     /// <summary>

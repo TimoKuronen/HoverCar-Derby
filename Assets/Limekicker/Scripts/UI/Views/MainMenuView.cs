@@ -36,12 +36,6 @@ public class MainMenuView : MonoBehaviour, IMainMenuView
     {
         Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
 
-        if (!NetworkSession.IsClientInitialized)
-        {
-            SetBusy(true);
-            return;
-        }
-
         WireDevToggles();
     }
 

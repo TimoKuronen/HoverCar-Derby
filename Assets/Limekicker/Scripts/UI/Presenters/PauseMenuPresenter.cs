@@ -5,12 +5,14 @@ public class PauseMenuPresenter : BasePresenter
 {
     private readonly IPauseMenuView view;
     private readonly IGameManager gameManager;
+    private readonly SessionFlow sessionFlow;
     private EventBinding<GameStateChangeEvent> gameStateChangeBinding;
 
-    public PauseMenuPresenter(IPauseMenuView view, IGameManager gameManager)
+    public PauseMenuPresenter(IPauseMenuView view, IGameManager gameManager, SessionFlow sessionFlow)
     {
         this.view = view;
         this.gameManager = gameManager;
+        this.sessionFlow = sessionFlow;
     }
 
     protected override void SubscribeToModels()
@@ -58,6 +60,6 @@ public class PauseMenuPresenter : BasePresenter
 
     private async void HandleGoToMenuClicked()
     {
-        await NetworkSession.ReturnToMainMenuAsync();
+        await sessionFlow.LeaveAsync();
     }
 }

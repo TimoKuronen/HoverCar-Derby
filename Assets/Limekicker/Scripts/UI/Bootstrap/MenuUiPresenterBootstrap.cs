@@ -9,12 +9,19 @@ using VContainer.Unity;
 /// </summary>
 public class MenuUiPresenterBootstrap : IStartable, IDisposable
 {
+    private readonly SessionFlow sessionFlow;
     private readonly List<BasePresenter> presenters = new();
+
+    [Inject]
+    public MenuUiPresenterBootstrap(SessionFlow sessionFlow)
+    {
+        this.sessionFlow = sessionFlow;
+    }
 
     public void Start()
     {
-        InitializePresenter(FindView<MainMenuView>(), view => new MainMenuPresenter(view));
-        InitializePresenter(FindView<LobbiesView>(), view => new LobbiesPresenter(view));
+        InitializePresenter(FindView<MainMenuView>(), view => new MainMenuPresenter(view, sessionFlow));
+        InitializePresenter(FindView<LobbiesView>(), view => new LobbiesPresenter(view, sessionFlow));
     }
 
     public void Dispose()

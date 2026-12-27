@@ -51,16 +51,7 @@ public class PlayerController : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (IsServer && !IsBot)
-        {
-            UserData userdata = HostSingleton.Instance.GameManager.NetworkServer.GetUserData(OwnerClientId);
-
-            if (userdata != null)
-            {
-                PlayerName.Value = userdata.userName;
-            }
-        }
-        else if (IsServer)
+        if (IsServer && IsBot)
         {
             PlayerName.Value = new FixedString32Bytes("Bot " + PlayerIndex.Value);
         }

@@ -83,20 +83,6 @@ public class NetworkServer : INetworkServer, IDisposable
         }
     }
 
-    /// <summary>Retrieves UserData for a given clientId.</summary>
-    public UserData GetUserData(ulong clientId)
-    {
-        if (clientIdToAuth.TryGetValue(clientId, out string authId))
-        {
-            if (authIdToUserData.TryGetValue(authId, out UserData userData))
-            {
-                return userData;
-            }
-        }
-
-        return null;
-    }
-
     /// <summary>Returns list of all currently connected users.</summary>
     public IReadOnlyList<UserData> GetConnectedUsers()
     {

@@ -1,9 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Unity.Netcode;
-using Unity.Services.Authentication;
 using Unity.Services.Multiplayer;
-using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer;
 
@@ -14,20 +12,22 @@ using VContainer;
 /// 2. Creates a public Relay session; the SDK starts NetworkManager as host and returns the join code.
 /// 3. Loads PlayScene for all connected clients.
 ///
-/// Called from MainMenuPresenter via NetworkSession when the user starts a host session.
+/// Called from MainMenuPresenter via SessionFlow when the user starts a host session.
 /// </summary>
 public class HostGameManager : IDisposable
 {
     public string joinCode { get; private set; }
     public NetworkServer NetworkServer { get; private set; }
     private readonly GameSessionService sessionService;
+    private readonly LocalPlayerProfile playerProfile;
     private const int MaxConnections = 8;
     private const string GameSceneName = "PlayScene";
 
     [Inject]
-    public HostGameManager(GameSessionService sessionService)
+    public HostGameManager(GameSessionService sessionService, LocalPlayerProfile playerProfile)
     {
         this.sessionService = sessionService;
+        this.playerProfile = playerProfile;
     }
 
     /// <summary>Creates the session (which starts the host) and loads the game scene.</summary>
@@ -35,19 +35,12 @@ public class HostGameManager : IDisposable
     {
         NetworkServer = new NetworkServer(NetworkManager.Singleton);
 
-        UserData hostUserData = new UserData
-        {
-            userName = PlayerPrefs.GetString(ApplicationController.PlayerNameKey, "!!Missing Name!!"),
-            userAuthId = AuthenticationService.Instance.PlayerId
-        };
-
-        // Register host manually so GetUserData works later
-        NetworkServer.RegisterHostUserData(hostUserData);
+        // The host sends no connection payload, so its user data is registered directly.
+        NetworkServer.RegisterHostUserData(playerProfile.CreateUserData());
 
         try
         {
-            string playerName = PlayerPrefs.GetString(ApplicationController.PlayerNameKey, "Unknown");
-            ISession session = await sessionService.CreateHostSessionAsync($"{playerName}'s Lobby", MaxConnections);
+            ISession session = await sessionService.CreateHostSessionAsync($"{playerProfile.Name}'s Lobby", MaxConnections);
             joinCode = session.Code;
         }
         catch (Exception e)
@@ -84,10 +77,12 @@ public class HostGameManager : IDisposable
     public async Task ShutdownAsync()
     {
         JoinCodeHandoff.Clear();
+        joinCode = null;
 
         if (NetworkServer != null)
         {
             NetworkServer.Dispose();
+            NetworkServer = null;
         }
 
         await sessionService.CloseAsync();

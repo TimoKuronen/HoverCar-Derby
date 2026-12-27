@@ -18,6 +18,7 @@ public class GameManager : NetworkBehaviour, IGameManager
     private IGameState currentState;
     private IGameState previousState;
     private IScoreManager scoreManager;
+    private HostGameManager hostGameManager;
     private MatchTimerDisplaySync timerDisplaySync;
     private MatchPauseController pauseController;
 
@@ -54,12 +55,13 @@ public class GameManager : NetworkBehaviour, IGameManager
     public double PhaseStartServerTime => phaseStartServerTime.Value;
 
     [Inject]
-    public void Construct(IScoreManager scoreManager, CarFactory carFactory)
+    public void Construct(IScoreManager scoreManager, CarFactory carFactory, HostGameManager hostGameManager)
     {
         this.scoreManager = scoreManager;
+        this.hostGameManager = hostGameManager;
 
         PlayerTracker = new PlayerTracker();
-        playerSpawnManager = new PlayerSpawnManager(carFactory, this);
+        playerSpawnManager = new PlayerSpawnManager(carFactory, this, hostGameManager);
         pauseController = new MatchPauseController(() => currentState, ChangeState);
         timerDisplaySync = new MatchTimerDisplaySync(
             context,
@@ -254,7 +256,7 @@ public class GameManager : NetworkBehaviour, IGameManager
 
         if (phase == RaceContext.MatchPhase.Countdown || phase == RaceContext.MatchPhase.Playing)
         {
-            _ = NetworkSession.LockSessionAsync();
+            _ = hostGameManager.LockSessionAsync();
         }
     }
 
