@@ -1,53 +1,50 @@
-using System;
-
 /// <summary>
 /// Handles host and join actions from the main menu view.
 /// </summary>
 public class MainMenuPresenter : BasePresenter
 {
     private readonly IMainMenuView view;
-    private bool isBusy;
+    private readonly SessionFlow sessionFlow;
 
-    public MainMenuPresenter(IMainMenuView view)
+    public MainMenuPresenter(IMainMenuView view, SessionFlow sessionFlow)
     {
         this.view = view;
+        this.sessionFlow = sessionFlow;
     }
 
     protected override void SubscribeToModels()
     {
         view.OnHostClicked += HandleHostClicked;
         view.OnJoinClicked += HandleJoinClicked;
+        sessionFlow.BusyChanged += SyncBusyState;
+
+        SyncBusyState();
     }
 
     protected override void UnsubscribeFromModels()
     {
         view.OnHostClicked -= HandleHostClicked;
         view.OnJoinClicked -= HandleJoinClicked;
+        sessionFlow.BusyChanged -= SyncBusyState;
+    }
+
+    private void SyncBusyState()
+    {
+        view.SetBusy(!sessionFlow.IsReady || sessionFlow.IsBusy);
     }
 
     private async void HandleHostClicked()
     {
-        if (isBusy)
+        if (sessionFlow.IsBusy)
             return;
 
-        isBusy = true;
-        view.SetBusy(true);
-
-        try
-        {
-            SessionNotifications.Info("Starting host...");
-            await NetworkSession.StartHostAsync();
-        }
-        finally
-        {
-            isBusy = false;
-            view.SetBusy(false);
-        }
+        SessionNotifications.Info("Starting host...");
+        await sessionFlow.HostAsync();
     }
 
     private async void HandleJoinClicked()
     {
-        if (isBusy)
+        if (sessionFlow.IsBusy)
             return;
 
         string joinCode = view.GetJoinCode()?.Trim().ToUpperInvariant();
@@ -57,18 +54,7 @@ public class MainMenuPresenter : BasePresenter
             return;
         }
 
-        isBusy = true;
-        view.SetBusy(true);
-
-        try
-        {
-            SessionNotifications.Info("Joining game...");
-            await NetworkSession.StartClientViaJoinCodeAsync(joinCode);
-        }
-        finally
-        {
-            isBusy = false;
-            view.SetBusy(false);
-        }
+        SessionNotifications.Info("Joining game...");
+        await sessionFlow.JoinByCodeAsync(joinCode);
     }
 }

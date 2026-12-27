@@ -5,7 +5,8 @@ using Unity.Services.Multiplayer;
 
 /// <summary>
 /// Drives the session browser: queries open sessions and joins the one the player picks.
-/// The session query is rate limited, so the view stays busy for a cooldown after each refresh.
+/// The session query is rate limited, so the view stays busy for a cooldown after each refresh,
+/// and it is also busy while any host or join is in progress.
 /// </summary>
 public class LobbiesPresenter : BasePresenter
 {
@@ -13,24 +14,32 @@ public class LobbiesPresenter : BasePresenter
     private const int RefreshCooldownMs = 3000;
 
     private readonly ILobbiesView view;
-    private bool isBusy;
+    private readonly SessionFlow sessionFlow;
+    private bool isRefreshing;
     private bool isDisposed;
 
-    public LobbiesPresenter(ILobbiesView view)
+    public LobbiesPresenter(ILobbiesView view, SessionFlow sessionFlow)
     {
         this.view = view;
+        this.sessionFlow = sessionFlow;
     }
+
+    private bool IsBusy => isRefreshing || sessionFlow.IsBusy;
 
     protected override void SubscribeToModels()
     {
         view.OnRefreshRequested += HandleRefreshRequested;
         view.OnJoinRequested += HandleJoinRequested;
+        sessionFlow.BusyChanged += SyncBusyState;
+
+        SyncBusyState();
     }
 
     protected override void UnsubscribeFromModels()
     {
         view.OnRefreshRequested -= HandleRefreshRequested;
         view.OnJoinRequested -= HandleJoinRequested;
+        sessionFlow.BusyChanged -= SyncBusyState;
     }
 
     public override void Dispose()
@@ -41,10 +50,10 @@ public class LobbiesPresenter : BasePresenter
 
     private async void HandleRefreshRequested()
     {
-        if (isBusy)
+        if (IsBusy)
             return;
 
-        SetBusy(true);
+        SetRefreshing(true);
 
         try
         {
@@ -53,30 +62,30 @@ public class LobbiesPresenter : BasePresenter
         }
         finally
         {
-            SetBusy(false);
+            SetRefreshing(false);
         }
     }
 
     private async void HandleJoinRequested(string sessionId)
     {
-        if (isBusy)
+        if (IsBusy)
             return;
 
-        SetBusy(true);
+        SessionNotifications.Info("Joining game...");
+        bool joined = await sessionFlow.JoinByIdAsync(sessionId);
+
+        if (joined || isDisposed)
+            return;
+
+        SetRefreshing(true);
 
         try
         {
-            SessionNotifications.Info("Joining game...");
-            bool joined = await NetworkSession.JoinSessionByIdAsync(sessionId);
-
-            if (!joined)
-            {
-                await LoadSessionsAsync();
-            }
+            await LoadSessionsAsync();
         }
         finally
         {
-            SetBusy(false);
+            SetRefreshing(false);
         }
     }
 
@@ -84,7 +93,7 @@ public class LobbiesPresenter : BasePresenter
     {
         try
         {
-            IReadOnlyList<ISessionInfo> sessions = await NetworkSession.QueryAvailableSessionsAsync(MaxSessions);
+            IReadOnlyList<ISessionInfo> sessions = await sessionFlow.QueryAvailableAsync(MaxSessions);
             if (isDisposed)
                 return;
 
@@ -108,13 +117,17 @@ public class LobbiesPresenter : BasePresenter
         }
     }
 
-    private void SetBusy(bool busy)
+    private void SetRefreshing(bool refreshing)
     {
-        isBusy = busy;
+        isRefreshing = refreshing;
+        SyncBusyState();
+    }
 
+    private void SyncBusyState()
+    {
         if (!isDisposed)
         {
-            view.SetBusy(busy);
+            view.SetBusy(IsBusy);
         }
     }
 }

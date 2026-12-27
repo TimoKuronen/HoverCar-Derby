@@ -11,9 +11,11 @@ public class BootstrapLifetimeScope : LifetimeScope
         builder.Register<IAudioService, AudioService>(Lifetime.Singleton);
         builder.Register<IInputService, TouchInputService>(Lifetime.Singleton).As<ITickable>();
 
+        builder.Register<LocalPlayerProfile>(Lifetime.Singleton);
         builder.Register<GameSessionService>(Lifetime.Singleton);
         builder.Register<HostGameManager>(Lifetime.Singleton);
         builder.Register<ClientGameManager>(Lifetime.Singleton);
+        builder.Register<SessionFlow>(Lifetime.Singleton);
     }
 
     private new void Awake()

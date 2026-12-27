@@ -13,6 +13,7 @@ Assets/Limekicker/
 │   ├── GameFlow/           Match orchestration, score, timer, pause
 │   ├── Networking/         Connection, host/client/server, UGS services
 │   │   ├── Client/SignIn/  Sign-in retry policy (own assembly)
+│   │   ├── Session/        Guard that allows one host or join at a time (own assembly)
 │   │   └── Shared/         UserData and join approval rules (own assembly)
 │   ├── Player/             Movement, controller, bots, spawn, input, server movement guard
 │   │   ├── Authority/      Movement rules (own assembly)
@@ -49,7 +50,7 @@ Art and VFX under `Assets/JMO Assets` and `Assets/JC_LP_MegaCity` are third-part
 
 | Scene | Role |
 |-------|------|
-| `NetBootstrap` | App entry; holds the `NetworkManager` (NGO + Unity Transport); creates singletons; auth; loads the menu |
+| `NetBootstrap` | App entry; holds the `NetworkManager` (NGO + Unity Transport); signs the player in; loads the menu |
 | `MainMenu` | Host, join by code, session browser |
 | `PlayScene` | Arena, GameManager, match loop |
 
@@ -57,7 +58,7 @@ Art and VFX under `Assets/JMO Assets` and `Assets/JC_LP_MegaCity` are third-part
 
 ```mermaid
 flowchart TD
-    A[NetBootstrap] --> D[HostSingleton + ClientSingleton]
+    A[NetBootstrap] --> D[Root container: session services]
     D --> E[UGS Auth]
     E --> F[MainMenu]
     F --> G[Host / Join by code / Join from browser]
@@ -73,29 +74,37 @@ flowchart TD
 | `GameManager` (PlayScene) | Match/race state machine; server-authoritative phases |
 | `ClientGameManager` | Client session: session join, disconnect |
 | `HostGameManager` | Host session: session create (starts the host), scene load, lock |
-| `NetworkSession` | Facade — UI should call this, not singletons |
+| `SessionFlow` | Session actions for the UI, on top of both managers |
 
-## NetworkSession facade
+## Session actions
 
-UI and gameplay call `NetworkSession` instead of Host/Client singletons directly.
+Services are injected; nothing looks up a session object. The UI uses `SessionFlow`. `GameManager` and `PlayerSpawnManager` use `HostGameManager`, which owns the session lock and the network server.
 
-### Session surface
+### SessionFlow
 
-| Method | Purpose |
+| Member | Purpose |
 |--------|---------|
-| `StartHostAsync()` | Create session over Relay, start host |
-| `StartClientViaJoinCodeAsync(code)` | Join session by code |
-| `QueryAvailableSessionsAsync(count)` | List public sessions that are neither full nor locked |
-| `JoinSessionByIdAsync(id)` | Join a listed session |
-| `LockSessionAsync()` | Host only: stop new players from joining |
-| `ReturnToMainMenuAsync()` | Host shutdown or client disconnect to MainMenu; completes when the session is closed |
-| `RestartCurrentMatch()` | Despawn all cars, then reload PlayScene for rematch (host NGO / client local); collectibles are destroyed with the scene |
+| `HostAsync()` | Create session over Relay, start host |
+| `JoinByCodeAsync(code)` | Join session by code |
+| `QueryAvailableAsync(count)` | List public sessions that are neither full nor locked |
+| `JoinByIdAsync(id)` | Join a listed session |
+| `LeaveAsync()` | Host shutdown or client disconnect to MainMenu; completes when the session is closed |
+| `IsReady` | The player is signed in |
+| `IsBusy`, `BusyChanged` | A host or join is in progress; a second one is refused |
+| `HostJoinCode` | The join code while hosting |
+
+### Match actions
+
+| Call | Purpose |
+|------|---------|
+| `MatchRestarter.Restart()` | Despawn all cars, then reload PlayScene for rematch (host NGO / client local); collectibles are destroyed with the scene |
+| `HostGameManager.LockSessionAsync()` | Host only: stop new players from joining |
 
 ### Session services
 
-`BootstrapLifetimeScope` is the root container and lives for the whole run. It owns `HostGameManager`, `ClientGameManager` and the `GameSessionService` they share, so one game instance is in one session at a time. Creating or joining a session first waits until the previous one is closed.
+`BootstrapLifetimeScope` is the root container and lives for the whole run. It owns `SessionFlow`, `HostGameManager`, `ClientGameManager`, the `GameSessionService` the managers share, and `LocalPlayerProfile`, which holds the player name and builds the identity sent to a host. The managers share one session service, so one game instance is in one session at a time. Creating or joining a session first waits until the previous one is closed.
 
-`NetBootstrapLifetimeScope` injects the managers into `ApplicationController`, which passes them to `HostSingleton` and `ClientSingleton`. The singletons are DontDestroyOnLoad access points for `NetworkSession`; they do not own the managers.
+`NetBootstrapLifetimeScope` injects the managers into `ApplicationController`, which signs the player in and loads the menu.
 
 ## PlayScene menus
 
@@ -105,7 +114,7 @@ UI and gameplay call `NetworkSession` instead of Host/Client singletons directly
 | Round results | `RoundResultsView` | `RoundResultsPresenter` |
 | Live scoreboard | `ScoreDisplayView` | `ScoreDisplayPresenter` |
 
-Composition root: `GameUiPresenterBootstrap` (registered in `GameLifetimeScope`). The on-screen pause button opens pause; the resume button or pause toggle closes it. Leave calls `NetworkSession.ReturnToMainMenuAsync()`. Session actions go through `NetworkSession` only.
+Composition root: `GameUiPresenterBootstrap` (registered in `GameLifetimeScope`). The on-screen pause button opens pause; the resume button or pause toggle closes it. Leave calls `SessionFlow.LeaveAsync()`; rematch calls `MatchRestarter`. On the host, the composition root also announces the join code when the scene starts.
 
 ## MainMenu
 
@@ -114,14 +123,14 @@ Composition root: `GameUiPresenterBootstrap` (registered in `GameLifetimeScope`)
 | Host / join by code | `MainMenuView` | `MainMenuPresenter` |
 | Session browser | `LobbiesView` | `LobbiesPresenter` |
 
-Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`). Session calls go through `NetworkSession` only.
+Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`). Session calls go through `SessionFlow` only. Both presenters follow its busy state, so the two views lock together.
 
 ## Key systems
 
 | Question | Start here |
 |----------|------------|
-| Host / join | `MainMenuView` / `MainMenuPresenter` → `NetworkSession` → Host/Client game managers |
-| Session browser | `LobbiesView` / `LobbiesPresenter` → `NetworkSession` |
+| Host / join | `MainMenuView` / `MainMenuPresenter` → `SessionFlow` → Host/Client game managers |
+| Session browser | `LobbiesView` / `LobbiesPresenter` → `SessionFlow` |
 | Player spawn | `PlayerSpawnManager`; cars are built by `CarFactory`; respawn point choice in `SpawnSelection` (`Limekicker.Spawning` assembly) |
 | Movement check | `ServerMovementGuard`; rules in `MovementRules` and `MovementViolationLog` (`Limekicker.MovementAuthority` assembly) |
 | Round start/end | `GameManager` + `MatchTimerDisplaySync` + `GameStates/*` |
@@ -129,7 +138,7 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Damage | `ServerPhysicsCollisionHandler` applies results; rules in `CollisionDamageCalculator`, owner report checks in `CollisionReportRules`, repeat suppression in `CollisionDeduplicator` (`Limekicker.DamageDecision` assembly) |
 | Score | `ScoreManager` + `DamageDealtEvent`; points held in `ScoreLedger` |
 | PlayScene menus | `GameUiPresenterBootstrap`, pause / round-results presenters |
-| Session leave / rematch | `NetworkSession.ReturnToMainMenuAsync` / `RestartCurrentMatch` |
+| Session leave / rematch | `SessionFlow.LeaveAsync` / `MatchRestarter` |
 | Player notifications | `SessionNotifications` + `NotificationConsoleView` |
 | Debug log panel | `RuntimeConsoleView` |
 
@@ -152,6 +161,6 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 
 ## Session formation
 
-The host creates a session with Relay networking; the SDK starts the NetworkManager as host and returns a join code. Clients join by that code or from the session browser, which lists public sessions that are neither full nor locked; the SDK starts the NetworkManager as client. The browser is a view and presenter pair (`LobbiesView`, `LobbiesPresenter`) behind `ILobbiesView`. The presenter queries through the `NetworkSession` facade, holds a refresh cooldown because the query is rate limited, and the client manager refuses a second join while one is in progress. The host locks the session when the countdown starts.
+The host creates a session with Relay networking; the SDK starts the NetworkManager as host and returns a join code. Clients join by that code or from the session browser, which lists public sessions that are neither full nor locked; the SDK starts the NetworkManager as client. The browser is a view and presenter pair (`LobbiesView`, `LobbiesPresenter`) behind `ILobbiesView`. The presenter queries through `SessionFlow` and holds a refresh cooldown because the query is rate limited. `SessionFlow` refuses to host or join while another host or join is in progress. The host locks the session when the countdown starts.
 
 Related: [authority.md](authority.md)

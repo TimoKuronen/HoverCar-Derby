@@ -9,14 +9,20 @@ public class RoundResultsPresenter : BasePresenter
 {
     private readonly IRoundResultsView view;
     private readonly IGameManager gameManager;
+    private readonly SessionFlow sessionFlow;
+    private readonly MatchRestarter matchRestarter;
     private EventBinding<GameStateChangeEvent> gameStateChangeBinding;
 
     public RoundResultsPresenter(
         IRoundResultsView view,
-        IGameManager gameManager)
+        IGameManager gameManager,
+        SessionFlow sessionFlow,
+        MatchRestarter matchRestarter)
     {
         this.view = view;
         this.gameManager = gameManager;
+        this.sessionFlow = sessionFlow;
+        this.matchRestarter = matchRestarter;
     }
 
     protected override void SubscribeToModels()
@@ -132,11 +138,11 @@ public class RoundResultsPresenter : BasePresenter
 
     private void HandleRematchClicked()
     {
-        NetworkSession.RestartCurrentMatch();
+        matchRestarter.Restart();
     }
 
     private async void HandleMainMenuClicked()
     {
-        await NetworkSession.ReturnToMainMenuAsync();
+        await sessionFlow.LeaveAsync();
     }
 }

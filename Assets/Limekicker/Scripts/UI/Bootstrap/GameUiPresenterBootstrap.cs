@@ -11,28 +11,38 @@ public class GameUiPresenterBootstrap : IStartable, IDisposable
 {
     private readonly IGameManager gameManager;
     private readonly IScoreManager scoreManager;
+    private readonly SessionFlow sessionFlow;
+    private readonly MatchRestarter matchRestarter;
     private readonly List<BasePresenter> presenters = new();
 
     [Inject]
-    public GameUiPresenterBootstrap(IGameManager gameManager, IScoreManager scoreManager)
+    public GameUiPresenterBootstrap(
+        IGameManager gameManager,
+        IScoreManager scoreManager,
+        SessionFlow sessionFlow,
+        MatchRestarter matchRestarter)
     {
         this.gameManager = gameManager;
         this.scoreManager = scoreManager;
+        this.sessionFlow = sessionFlow;
+        this.matchRestarter = matchRestarter;
     }
 
     public void Start()
     {
         InitializePresenter(FindView<PauseMenuView>(), view =>
-            new PauseMenuPresenter(view, gameManager));
+            new PauseMenuPresenter(view, gameManager, sessionFlow));
 
         InitializePresenter(FindView<RoundResultsView>(), view =>
-            new RoundResultsPresenter(view, gameManager));
+            new RoundResultsPresenter(view, gameManager, sessionFlow, matchRestarter));
 
         InitializePresenter(FindView<ScoreDisplayView>(), view =>
             new ScoreDisplayPresenter(view, gameManager));
 
         InitializePresenter(FindView<GameplayHudView>(), view =>
             new GameplayHudPresenter(view, gameManager));
+
+        AnnounceJoinCode();
     }
 
     public void Dispose()
@@ -41,6 +51,16 @@ public class GameUiPresenterBootstrap : IStartable, IDisposable
             presenter.Dispose();
 
         presenters.Clear();
+    }
+
+    private void AnnounceJoinCode()
+    {
+        string joinCode = sessionFlow.HostJoinCode;
+
+        if (!string.IsNullOrEmpty(joinCode))
+        {
+            SessionNotifications.Info($"Join code: {joinCode}");
+        }
     }
 
     private void InitializePresenter<TView>(TView view, Func<TView, BasePresenter> factory)

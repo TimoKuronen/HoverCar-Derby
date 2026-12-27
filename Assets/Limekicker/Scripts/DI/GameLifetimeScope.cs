@@ -24,6 +24,7 @@ public class GameLifetimeScope : LifetimeScope
         builder.Register<CarFactory>(Lifetime.Scoped).WithParameter(carPrefabs);
         builder.RegisterBuildCallback(resolver => resolver.Resolve<CarFactory>().RegisterPrefabHandlers());
 
+        builder.Register<MatchRestarter>(Lifetime.Scoped);
         builder.RegisterEntryPoint<PlayerSpawnManager>(Lifetime.Scoped);
         builder.RegisterEntryPoint<GameUiPresenterBootstrap>(Lifetime.Scoped);
         builder.RegisterComponentInHierarchy<GasButton>();
