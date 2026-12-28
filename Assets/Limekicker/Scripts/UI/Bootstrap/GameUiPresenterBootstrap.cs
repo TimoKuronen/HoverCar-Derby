@@ -34,7 +34,7 @@ public class GameUiPresenterBootstrap : IStartable, IDisposable
             new PauseMenuPresenter(view, gameManager, sessionFlow));
 
         InitializePresenter(FindView<RoundResultsView>(), view =>
-            new RoundResultsPresenter(view, gameManager, sessionFlow, matchRestarter));
+            new RoundResultsPresenter(view, gameManager, scoreManager, sessionFlow, matchRestarter));
 
         InitializePresenter(FindView<ScoreDisplayView>(), view =>
             new ScoreDisplayPresenter(view, gameManager));

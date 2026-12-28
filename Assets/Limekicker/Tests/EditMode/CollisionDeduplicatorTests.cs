@@ -86,9 +86,7 @@ public class CollisionDeduplicatorTests
     public void OneCollisionObservedByBothCarsAndTheOwnerReport_ScoresOnce()
     {
         var dedup = new CollisionDeduplicator();
-        var ledger = new ScoreLedger();
-        ledger.TryAddPlayer(1);
-        ledger.TryAddPlayer(2);
+        int total = 0;
         ulong key = CollisionDeduplicator.KeyFor(1, 2);
 
         // Car 1, car 2 and the owner's report all reach the server for the same physical hit.
@@ -99,11 +97,10 @@ public class CollisionDeduplicatorTests
                 continue;
 
             dedup.Register(key, now, Cooldown);
-            if (ScoreLedger.TryGetDamagePoints(30f, 1, out int points))
-                ledger.TryAward(1, points, out _);
+            if (ScoreRules.TryGetDamagePoints(30f, 1, out int points))
+                total += points;
         }
 
-        ledger.TryGetPoints(1, out int total);
         Assert.AreEqual(30, total);
     }
 
@@ -111,8 +108,7 @@ public class CollisionDeduplicatorTests
     public void SeparateHitsOutsideTheCooldown_ScoreEachTime()
     {
         var dedup = new CollisionDeduplicator();
-        var ledger = new ScoreLedger();
-        ledger.TryAddPlayer(1);
+        int total = 0;
         ulong key = CollisionDeduplicator.KeyFor(1, 2);
 
         foreach (float now in new[] { 10f, 11f })
@@ -121,11 +117,10 @@ public class CollisionDeduplicatorTests
                 continue;
 
             dedup.Register(key, now, Cooldown);
-            if (ScoreLedger.TryGetDamagePoints(30f, 1, out int points))
-                ledger.TryAward(1, points, out _);
+            if (ScoreRules.TryGetDamagePoints(30f, 1, out int points))
+                total += points;
         }
 
-        ledger.TryGetPoints(1, out int total);
         Assert.AreEqual(60, total);
     }
 }
