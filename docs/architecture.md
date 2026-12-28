@@ -27,7 +27,7 @@ Assets/Limekicker/
 │   ├── Map/                MapData: play area size and ground height band
 │   ├── GameStates/         Cinematic, countdown, play, completion, IGameState
 │   ├── EventBus/           Decoupled local events
-│   ├── Core/               IntVariable, shared helpers, small utilities
+│   ├── Core/               Shared helpers, small utilities
 │   ├── DI/                 VContainer lifetime scopes
 │   ├── UI/
 │   │   ├── Bootstrap/      Presenter composition roots (menu + play HUD)
@@ -135,7 +135,8 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Session browser | `LobbiesView` / `LobbiesPresenter` → `SessionFlow` |
 | Player spawn | `PlayerSpawnManager`; cars are built by `CarFactory`; respawn point choice in `SpawnSelection` (`Limekicker.Spawning` assembly) |
 | Movement check | `ServerMovementGuard`; rules in `MovementRules` and `MovementViolationLog` (`Limekicker.MovementAuthority` assembly) |
-| Round start/end | `GameManager` + `MatchTimerDisplaySync` + `GameStates/*` |
+| Round start/end | `GameManager` + `GameStates/*` |
+| Countdown and round clock | `MatchTimer`, derived from server time on every peer; read by the countdown and time views and the countdown sounds |
 | Pause | `MatchPauseController` via `IGameManager.TogglePause` |
 | Damage | `ServerPhysicsCollisionHandler` applies results; rules in `CollisionDamageCalculator`, owner report checks in `CollisionReportRules`, repeat suppression in `CollisionDeduplicator` (`Limekicker.DamageDecision` assembly) |
 | Score | `ScoreManager` + `DamageDealtEvent`; points held in the replicated `PlayerController.Score`, points and ranking rules in `ScoreRules` (`Limekicker.DamageDecision` assembly) |

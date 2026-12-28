@@ -4,28 +4,26 @@
 public class CountdownPresenter : BasePresenter
 {
     private readonly ICountdownDisplayView view;
-    private readonly IntVariable countdownValue;
+    private readonly MatchTimer matchTimer;
 
-    public CountdownPresenter(ICountdownDisplayView view, IntVariable countdownValue)
+    public CountdownPresenter(ICountdownDisplayView view, MatchTimer matchTimer)
     {
         this.view = view;
-        this.countdownValue = countdownValue;
+        this.matchTimer = matchTimer;
     }
 
     protected override void SubscribeToModels()
     {
-        countdownValue.OnValueChanged += OnCountdownValueChanged;
+        matchTimer.CountdownChanged += OnCountdownChanged;
+        OnCountdownChanged(matchTimer.Countdown);
     }
 
     protected override void UnsubscribeFromModels()
     {
-        if (countdownValue != null)
-        {
-            countdownValue.OnValueChanged -= OnCountdownValueChanged;
-        }
+        matchTimer.CountdownChanged -= OnCountdownChanged;
     }
 
-    private void OnCountdownValueChanged(int value)
+    private void OnCountdownChanged(int value)
     {
         if (value < 0 || value > 3)
         {

@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using VContainer;
 
 /// <summary>
 /// Displays remaining match time during gameplay.
@@ -7,13 +8,19 @@ using UnityEngine;
 public class MatchDurationDisplayView : MonoBehaviour, IMatchDurationDisplayView
 {
     [SerializeField] private TextMeshProUGUI matchDurationText;
-    [SerializeField] private IntVariable matchDurationLeft;
 
     private MatchDurationPresenter presenter;
+    private MatchTimer matchTimer;
+
+    [Inject]
+    public void Construct(IGameManager gameManager)
+    {
+        matchTimer = gameManager.MatchTimer;
+    }
 
     private void Start()
     {
-        presenter = new MatchDurationPresenter(this, matchDurationLeft);
+        presenter = new MatchDurationPresenter(this, matchTimer);
         presenter.Initialize();
     }
 

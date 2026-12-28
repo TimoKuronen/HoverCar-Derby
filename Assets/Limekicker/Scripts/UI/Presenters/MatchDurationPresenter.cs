@@ -6,28 +6,27 @@ using System.Text;
 public class MatchDurationPresenter : BasePresenter
 {
     private readonly IMatchDurationDisplayView view;
-    private readonly IntVariable matchDurationLeft;
+    private readonly MatchTimer matchTimer;
     private readonly StringBuilder stringBuilder = new StringBuilder(8);
 
-    public MatchDurationPresenter(IMatchDurationDisplayView view, IntVariable matchDurationLeft)
+    public MatchDurationPresenter(IMatchDurationDisplayView view, MatchTimer matchTimer)
     {
         this.view = view;
-        this.matchDurationLeft = matchDurationLeft;
+        this.matchTimer = matchTimer;
     }
 
     protected override void SubscribeToModels()
     {
-        matchDurationLeft.OnValueChanged += OnTimeValueChanged;
-        OnTimeValueChanged(matchDurationLeft.Value);
+        matchTimer.RemainingSecondsChanged += OnRemainingSecondsChanged;
+        OnRemainingSecondsChanged(matchTimer.RemainingSeconds);
     }
 
     protected override void UnsubscribeFromModels()
     {
-        if (matchDurationLeft != null)
-            matchDurationLeft.OnValueChanged -= OnTimeValueChanged;
+        matchTimer.RemainingSecondsChanged -= OnRemainingSecondsChanged;
     }
 
-    private void OnTimeValueChanged(int seconds)
+    private void OnRemainingSecondsChanged(int seconds)
     {
         int minutes = seconds / 60;
         int secs = seconds % 60;

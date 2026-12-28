@@ -303,7 +303,6 @@ MonoBehaviour:
   countdownCue: {fileID: 11400000, guid: 00b4941b10a20d945ae95f4a08706fe6, type: 2}
   countdownGoCue: {fileID: 11400000, guid: 00b4941b10a20d945ae95f4a08706fe6, type: 2}
   audioSource: {fileID: -6484189622070671668}
-  countdownValue: {fileID: 11400000, guid: 0f5f89f1eb17ba043af148b074c8ea80, type: 2}
 --- !u!114 &5558510347982454424
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1070,7 +1069,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   countdownText: {fileID: 2836231645781518523}
-  countdownValue: {fileID: 11400000, guid: 0f5f89f1eb17ba043af148b074c8ea80, type: 2}
 --- !u!1 &1768580718006576032
 GameObject:
   m_ObjectHideFlags: 0
@@ -1763,7 +1761,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   matchDurationText: {fileID: 6012685446960134769}
-  matchDurationLeft: {fileID: 11400000, guid: b6a356fa334c17a45998eaecedca705d, type: 2}
 --- !u!1 &3868839279125659431
 GameObject:
   m_ObjectHideFlags: 0

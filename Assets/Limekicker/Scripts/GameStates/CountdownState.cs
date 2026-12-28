@@ -28,7 +28,7 @@ public class CountdownState : IGameState
             beginCountdownCoroutine = null;
         }
 
-        gameManager.CountdownValue.Value = -1;
+        gameManager.MatchTimer.ClearCountdown();
     }
 
     public void Update() { }

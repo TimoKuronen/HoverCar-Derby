@@ -2,7 +2,7 @@ using UnityEngine;
 using VContainer;
 
 /// <summary>
-/// Plays countdown and go sounds driven by countdown variable changes.
+/// Plays countdown and go sounds when the match countdown changes.
 /// </summary>
 public class UIAudioPlayer : MonoBehaviour
 {
@@ -13,15 +13,14 @@ public class UIAudioPlayer : MonoBehaviour
     [Header("Audio Source")]
     [SerializeField] private AudioSource audioSource;
 
-    [Header("Countdown Variable")]
-    [SerializeField] private IntVariable countdownValue;
-
     private IAudioService audioService;
+    private MatchTimer matchTimer;
 
     [Inject]
-    public void Construct(IAudioService audioService)
+    public void Construct(IAudioService audioService, IGameManager gameManager)
     {
         this.audioService = audioService;
+        matchTimer = gameManager.MatchTimer;
     }
 
     private void Awake()
@@ -35,21 +34,16 @@ public class UIAudioPlayer : MonoBehaviour
 
     private void Start()
     {
-        if (countdownValue != null)
-        {
-            countdownValue.OnValueChanged += OnCountdownValueChanged;
-        }
+        matchTimer.CountdownChanged += OnCountdownChanged;
     }
 
     private void OnDestroy()
     {
-        if (countdownValue != null)
-        {
-            countdownValue.OnValueChanged -= OnCountdownValueChanged;
-        }
+        if (matchTimer != null)
+            matchTimer.CountdownChanged -= OnCountdownChanged;
     }
 
-    private void OnCountdownValueChanged(int countdownNumber)
+    private void OnCountdownChanged(int countdownNumber)
     {
         // Only play audio for valid countdown values (0-3)
         if (countdownNumber < 0 || countdownNumber > 3)
