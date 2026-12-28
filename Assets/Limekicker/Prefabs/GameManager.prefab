@@ -70,8 +70,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   context: {fileID: 815216536240064054}
-  gameTimerValue: {fileID: 11400000, guid: b6a356fa334c17a45998eaecedca705d, type: 2}
-  countdownValue: {fileID: 11400000, guid: 0f5f89f1eb17ba043af148b074c8ea80, type: 2}
 --- !u!114 &815216536240064054
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using VContainer;
 
 /// <summary>
 /// MonoBehaviour view that renders pre-race countdown numbers.
@@ -8,7 +9,6 @@ using UnityEngine;
 public class CountdownDisplayView : MonoBehaviour, ICountdownDisplayView
 {
     [SerializeField] private TextMeshProUGUI countdownText;
-    [SerializeField] private IntVariable countdownValue;
 
     private const float START_FONT_SIZE = 256f;
     private const float END_FONT_SIZE = 384f;
@@ -17,12 +17,18 @@ public class CountdownDisplayView : MonoBehaviour, ICountdownDisplayView
 
     private Coroutine animationCoroutine;
     private CountdownPresenter presenter;
+    private MatchTimer matchTimer;
+
+    [Inject]
+    public void Construct(IGameManager gameManager)
+    {
+        matchTimer = gameManager.MatchTimer;
+    }
 
     private void Start()
     {
-        presenter = new CountdownPresenter(this, countdownValue);
+        presenter = new CountdownPresenter(this, matchTimer);
         presenter.Initialize();
-        Hide();
     }
 
     public void ShowCountdown(int number)

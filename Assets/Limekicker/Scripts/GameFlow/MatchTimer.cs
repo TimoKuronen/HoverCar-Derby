@@ -1,59 +1,76 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// Syncs countdown and round-timer IntVariables from server-authoritative match timing.
+/// Countdown and round time for display, derived on every peer from the server's match timing.
 /// </summary>
-public class MatchTimerDisplaySync
+public class MatchTimer
 {
+    /// <summary>
+    /// Countdown value while no countdown is showing. 3 to 1 are the numbers, 0 is "GO".
+    /// </summary>
+    public const int NoCountdown = -1;
+
     private readonly RaceContext context;
-    private readonly IntVariable countdownValue;
-    private readonly IntVariable gameTimerValue;
     private readonly NetworkVariable<RaceContext.MatchPhase> matchPhase;
     private readonly NetworkVariable<double> phaseStartServerTime;
     private readonly NetworkVariable<double> roundEndServerTime;
 
-    private int lastCountdownDisplayValue = -1;
+    public event Action<int> CountdownChanged;
+    public event Action<int> RemainingSecondsChanged;
 
-    public MatchTimerDisplaySync(
+    public int Countdown { get; private set; } = NoCountdown;
+    public int RemainingSeconds { get; private set; }
+
+    public MatchTimer(
         RaceContext context,
-        IntVariable countdownValue,
-        IntVariable gameTimerValue,
         NetworkVariable<RaceContext.MatchPhase> matchPhase,
         NetworkVariable<double> phaseStartServerTime,
         NetworkVariable<double> roundEndServerTime)
     {
         this.context = context;
-        this.countdownValue = countdownValue;
-        this.gameTimerValue = gameTimerValue;
         this.matchPhase = matchPhase;
         this.phaseStartServerTime = phaseStartServerTime;
         this.roundEndServerTime = roundEndServerTime;
+        RemainingSeconds = context.RoundDurationInSeconds;
     }
 
     public void Tick()
     {
-        SyncCountdownDisplayFromServerTime();
+        SyncCountdownFromServerTime();
         SyncRoundTimerFromServerTime();
     }
 
-    private void SyncCountdownDisplayFromServerTime()
+    /// <summary>
+    /// Ends the countdown display when the countdown phase is left.
+    /// </summary>
+    public void ClearCountdown()
+    {
+        SetCountdown(NoCountdown);
+    }
+
+    private void SyncCountdownFromServerTime()
     {
         if (matchPhase.Value != RaceContext.MatchPhase.Countdown || NetworkManager.Singleton == null)
             return;
 
-        int displayValue = GetCountdownDisplayValue(NetworkManager.Singleton.ServerTime.Time - phaseStartServerTime.Value);
-        if (displayValue == lastCountdownDisplayValue)
-            return;
-
-        lastCountdownDisplayValue = displayValue;
-        countdownValue.Value = displayValue;
+        SetCountdown(GetCountdown(NetworkManager.Singleton.ServerTime.Time - phaseStartServerTime.Value));
     }
 
-    private int GetCountdownDisplayValue(double elapsedSeconds)
+    private void SetCountdown(int value)
+    {
+        if (Countdown == value)
+            return;
+
+        Countdown = value;
+        CountdownChanged?.Invoke(value);
+    }
+
+    private int GetCountdown(double elapsedSeconds)
     {
         if (elapsedSeconds < 0d)
-            return -1;
+            return NoCountdown;
 
         float interval = context.CountdownIntervalSeconds;
         if (elapsedSeconds < interval)
@@ -65,7 +82,7 @@ public class MatchTimerDisplaySync
         if (elapsedSeconds < interval * 3f + context.CountdownGoDelaySeconds)
             return 0;
 
-        return -1;
+        return NoCountdown;
     }
 
     private void SyncRoundTimerFromServerTime()
@@ -76,7 +93,10 @@ public class MatchTimerDisplaySync
         int remaining = Mathf.CeilToInt((float)(roundEndServerTime.Value - NetworkManager.Singleton.ServerTime.Time));
         remaining = Mathf.Max(0, remaining);
 
-        if (gameTimerValue.Value != remaining)
-            gameTimerValue.Value = remaining;
+        if (RemainingSeconds == remaining)
+            return;
+
+        RemainingSeconds = remaining;
+        RemainingSecondsChanged?.Invoke(remaining);
     }
 }

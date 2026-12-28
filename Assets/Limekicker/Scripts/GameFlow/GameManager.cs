@@ -12,14 +12,11 @@ public class GameManager : NetworkBehaviour, IGameManager
 {
     [Header("References")]
     [SerializeField] private RaceContext context;
-    [SerializeField] private IntVariable gameTimerValue;
-    [SerializeField] private IntVariable countdownValue;
 
     private IGameState currentState;
     private IGameState previousState;
     private IScoreManager scoreManager;
     private HostGameManager hostGameManager;
-    private MatchTimerDisplaySync timerDisplaySync;
     private MatchPauseController pauseController;
 
     private PlayerSpawnManager playerSpawnManager;
@@ -46,7 +43,7 @@ public class GameManager : NetworkBehaviour, IGameManager
     private RaceContext.MatchPhase lastAppliedPhase = RaceContext.MatchPhase.WaitingForPlayers;
     private bool serverMatchFlowStarted;
 
-    public IntVariable CountdownValue => countdownValue;
+    public MatchTimer MatchTimer { get; private set; }
     public PlayerTracker PlayerTracker { get; private set; }
     public IGameState CurrentGameState => currentState;
     public bool CanPause => pauseController != null && pauseController.CanPause;
@@ -63,10 +60,8 @@ public class GameManager : NetworkBehaviour, IGameManager
         PlayerTracker = new PlayerTracker();
         playerSpawnManager = new PlayerSpawnManager(carFactory, this, hostGameManager);
         pauseController = new MatchPauseController(() => currentState, ChangeState);
-        timerDisplaySync = new MatchTimerDisplaySync(
+        MatchTimer = new MatchTimer(
             context,
-            countdownValue,
-            gameTimerValue,
             matchPhase,
             phaseStartServerTime,
             roundEndServerTime);
@@ -74,9 +69,6 @@ public class GameManager : NetworkBehaviour, IGameManager
 
     void Start()
     {
-        gameTimerValue.Value = Context.RoundDurationInSeconds;
-        countdownValue.Value = -1;
-
         StartCoroutine(playerSpawnManager.Initialize());
     }
 
@@ -117,7 +109,7 @@ public class GameManager : NetworkBehaviour, IGameManager
     private void Update()
     {
         currentState?.Update();
-        timerDisplaySync?.Tick();
+        MatchTimer?.Tick();
 #if UNITY_EDITOR
         ExtendRoundDeadlineAcrossEditorPause();
 #endif
