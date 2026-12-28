@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Unity.Netcode;
-using UnityEngine;
 
 /// <summary>
 /// Shows round results and handles rematch or return to menu.
@@ -9,6 +8,7 @@ public class RoundResultsPresenter : BasePresenter
 {
     private readonly IRoundResultsView view;
     private readonly IGameManager gameManager;
+    private readonly IScoreManager scoreManager;
     private readonly SessionFlow sessionFlow;
     private readonly MatchRestarter matchRestarter;
     private EventBinding<GameStateChangeEvent> gameStateChangeBinding;
@@ -16,11 +16,13 @@ public class RoundResultsPresenter : BasePresenter
     public RoundResultsPresenter(
         IRoundResultsView view,
         IGameManager gameManager,
+        IScoreManager scoreManager,
         SessionFlow sessionFlow,
         MatchRestarter matchRestarter)
     {
         this.view = view;
         this.gameManager = gameManager;
+        this.scoreManager = scoreManager;
         this.sessionFlow = sessionFlow;
         this.matchRestarter = matchRestarter;
     }
@@ -60,7 +62,7 @@ public class RoundResultsPresenter : BasePresenter
 
     private void ShowRoundResults()
     {
-        IReadOnlyList<PlayerData> ranked = GatherRankedPlayers();
+        IReadOnlyList<PlayerData> ranked = scoreManager.GetRankedPlayersByScore();
         ulong localId = GetLocalCarId();
         view.ClearScoreRows();
 
@@ -68,28 +70,6 @@ public class RoundResultsPresenter : BasePresenter
             view.AddScoreRow(player.PlayerName.ToString(), player.Points, player.NetworkObjectId == localId);
 
         view.ShowResults(BuildResultTitle(ranked, localId));
-    }
-
-    private IReadOnlyList<PlayerData> GatherRankedPlayers()
-    {
-        var list = new List<PlayerData>();
-        PlayerController[] controllers = Object.FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
-
-        foreach (PlayerController controller in controllers)
-        {
-            if (controller == null || !controller.IsSpawned)
-                continue;
-
-            list.Add(new PlayerData
-            {
-                NetworkObjectId = controller.NetworkObjectId,
-                PlayerName = controller.PlayerName.Value,
-                Points = controller.Score.Value
-            });
-        }
-
-        list.Sort((a, b) => b.Points.CompareTo(a.Points));
-        return list;
     }
 
     private static ulong GetLocalCarId()

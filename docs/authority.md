@@ -9,12 +9,12 @@ Authority assigns each piece of state to either the **server** (referee) or the 
 | Movement / transform | Owning client, bounded by the server | `HoverCarMover` + `ClientNetworkTransform`; `ServerMovementGuard` checks speed and position |
 | Bot movement | None | Bots are stationary targets; their input service returns no steering, gas or brake |
 | Collisions / damage | Server, from its own contact or an owner report | `ServerPhysicsCollisionHandler`; health via NetworkVariable |
-| Score | Server | `ScoreManager` from `DamageDealtEvent` / collectibles |
+| Score | Server | `ScoreManager` awards points from `DamageDealtEvent` / collectibles into the car's replicated `PlayerController.Score` |
 | Join approval | Server | `NetworkServer.ApprovalCheck` applies `JoinApproval`: a client needs a well-formed payload and an auth id no connected player holds. The auth id is the one the client declares |
 | Match phases / timer | Server | `GameManager` NetworkVariables + server coroutine |
 | Collectible consumption | Server | Server marks processed; clients observe |
 | VFX / audio | Presentation | EventBus / ClientRpc — not gameplay-authoritative |
-| HUD scoreboard | Local UI from server events | `ScoreDisplayView` |
+| HUD scoreboard, results, victory camera | Local, from the replicated score | `ScoreDisplayPresenter` follows each car's score; results and victory camera use the `ScoreManager` ranking |
 
 ## Why this split
 
@@ -39,7 +39,7 @@ A bot is a separate network prefab, a variant of the player car with `BotPlayerC
 4. `CollisionDamageCalculator` computes damage on the server.
 5. Server applies damage (NetworkVariable health), reduced by the car's endurance (`CarData`).
 6. Server raises `DamageDealtEvent`.
-7. `ScoreManager` awards points; HUD updates via presenters.
+7. `ScoreManager` adds the points to the attacker's replicated score; HUD updates via presenters.
 
 Health and score are written only by the server.
 

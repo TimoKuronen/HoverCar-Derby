@@ -6,55 +6,47 @@ using UnityEngine;
 using VContainer;
 
 /// <summary>
-/// Tracks per-player scores and updates them from gameplay events.
+/// Awards points on the server and ranks participants on every peer. Each car's replicated
+/// PlayerController.Score is the only place points are stored.
 /// </summary>
 public class ScoreManager : IScoreManager, IDisposable
 {
-    public event Action<PlayerData> OnScoreChanged;
-    public event Action<PlayerData> OnPlayerAdded;
-
-    private readonly ScoreLedger ledger = new ScoreLedger();
-    private readonly Dictionary<ulong, FixedString32Bytes> namesById = new Dictionary<ulong, FixedString32Bytes>();
-
-    private EventBinding<PlayerSpawnedEvent> playerSpawnedEvent;
-    private EventBinding<PlayerRemovedEvent> playerRemovedEvent;
     private EventBinding<DamageDealtEvent> damageDealtEvent;
     private EventBinding<CollectibleCollectedEvent> collectibleCollectedEvent;
 
     [Inject]
     public void Construct()
     {
-        playerSpawnedEvent = new EventBinding<PlayerSpawnedEvent>(AddPlayerToScoreBoard);
-        playerRemovedEvent = new EventBinding<PlayerRemovedEvent>(RemovePlayerFromScoreBoard);
         damageDealtEvent = new EventBinding<DamageDealtEvent>(HandleDamageDealt);
         collectibleCollectedEvent = new EventBinding<CollectibleCollectedEvent>(HandleCollectibleCollected);
-        EventBus<PlayerSpawnedEvent>.Register(playerSpawnedEvent);
-        EventBus<PlayerRemovedEvent>.Register(playerRemovedEvent);
         EventBus<DamageDealtEvent>.Register(damageDealtEvent);
         EventBus<CollectibleCollectedEvent>.Register(collectibleCollectedEvent);
     }
 
-    private void AddPlayerToScoreBoard(PlayerSpawnedEvent playerSpawnedEvent)
+    public IReadOnlyList<PlayerData> GetRankedPlayersByScore()
     {
-        var data = playerSpawnedEvent.UserData;
-        var @object = playerSpawnedEvent.NetworkObject;
+        var ranked = new List<PlayerData>();
+        foreach (NetworkObject player in PlayerTracker.players.Values)
+        {
+            if (player == null || !player.IsSpawned || !player.TryGetComponent(out PlayerController controller))
+                continue;
 
-        bool isBot = @object.TryGetComponent<PlayerController>(out var controller) && controller.IsBot;
-        ulong id = @object.NetworkObjectId;
+            ranked.Add(new PlayerData
+            {
+                PlayerName = controller.PlayerName.Value,
+                NetworkObjectId = controller.NetworkObjectId,
+                Points = controller.Score.Value
+            });
+        }
 
-        if (!ledger.TryAddPlayer(id))
-            return;
-
-        namesById[id] = ResolvePlayerName(data, controller, isBot);
-
-        OnPlayerAdded?.Invoke(BuildPlayerData(id, 0));
+        ranked.Sort((a, b) => ScoreRules.CompareRank(a.Points, a.NetworkObjectId, b.Points, b.NetworkObjectId));
+        return ranked;
     }
 
-    // Netcode reuses the ids of despawned objects, so a later car must not find an old entry.
-    private void RemovePlayerFromScoreBoard(PlayerRemovedEvent playerRemovedEvent)
+    public void Dispose()
     {
-        ledger.RemovePlayer(playerRemovedEvent.NetworkObjectId);
-        namesById.Remove(playerRemovedEvent.NetworkObjectId);
+        EventBus<DamageDealtEvent>.Unregister(damageDealtEvent);
+        EventBus<CollectibleCollectedEvent>.Unregister(collectibleCollectedEvent);
     }
 
     /// <summary>
@@ -62,91 +54,30 @@ public class ScoreManager : IScoreManager, IDisposable
     /// </summary>
     private void HandleDamageDealt(DamageDealtEvent @event)
     {
-        if (!ScoreLedger.TryGetDamagePoints(@event.DamageAmount, @event.AttackerId, out int pointsToAdd))
-            return;
-
-        if (PlayerTracker.players.TryGetValue(@event.AttackerId, out NetworkObject attackerObject) &&
-            attackerObject != null &&
-            attackerObject.TryGetComponent<PlayerController>(out var attackerController))
-        {
-            IncreaseScore(attackerController, pointsToAdd);
-        }
+        if (ScoreRules.TryGetDamagePoints(@event.DamageAmount, @event.AttackerId, out int points))
+            AwardPoints(@event.AttackerId, points);
     }
 
     private void HandleCollectibleCollected(CollectibleCollectedEvent collectedEvent)
     {
-        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
-            return;
-
         if (collectedEvent.Type != CollectibleType.Points || collectedEvent.Magnitude <= 0f)
             return;
 
-        if (!NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(
-                collectedEvent.CollectorNetworkObjectId,
-                out NetworkObject collectorObject))
+        AwardPoints(collectedEvent.CollectorNetworkObjectId, Mathf.RoundToInt(collectedEvent.Magnitude));
+    }
+
+    // Collectible events are raised on clients too, for presentation. Only the server awards points.
+    private static void AwardPoints(ulong networkObjectId, int points)
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             return;
 
-        if (!collectorObject.TryGetComponent<PlayerController>(out PlayerController controller))
-            return;
-
-        IncreaseScore(controller, Mathf.RoundToInt(collectedEvent.Magnitude));
-    }
-
-    /// <summary>
-    /// Increases score for a player and mirrors it to the player's networked Score.
-    /// </summary>
-    private void IncreaseScore(PlayerController data, int scoreToAdd)
-    {
-        if (!ledger.TryAward(data.NetworkObjectId, scoreToAdd, out int total))
-            return;
-
-        data.Score.Value = total;
-
-        OnScoreChanged?.Invoke(BuildPlayerData(data.NetworkObjectId, total));
-    }
-
-    public PlayerData GetLeadingPlayer()
-    {
-        var ranked = GetRankedPlayersByScore();
-        return ranked.Count > 0 ? ranked[0] : default;
-    }
-
-    public IReadOnlyList<PlayerData> GetRankedPlayersByScore()
-    {
-        var ranked = ledger.GetRanked();
-        var list = new List<PlayerData>(ranked.Count);
-        foreach (var entry in ranked)
-            list.Add(BuildPlayerData(entry.Key, entry.Value));
-        return list;
-    }
-
-    public void Dispose()
-    {
-        EventBus<PlayerSpawnedEvent>.Unregister(playerSpawnedEvent);
-        EventBus<PlayerRemovedEvent>.Unregister(playerRemovedEvent);
-        EventBus<DamageDealtEvent>.Unregister(damageDealtEvent);
-        EventBus<CollectibleCollectedEvent>.Unregister(collectibleCollectedEvent);
-    }
-
-    private PlayerData BuildPlayerData(ulong id, int points)
-    {
-        return new PlayerData
+        if (PlayerTracker.players.TryGetValue(networkObjectId, out NetworkObject player) &&
+            player != null &&
+            player.TryGetComponent(out PlayerController controller))
         {
-            PlayerName = namesById[id],
-            NetworkObjectId = id,
-            Points = points
-        };
-    }
-
-    private static FixedString32Bytes ResolvePlayerName(UserData data, PlayerController controller, bool isBot)
-    {
-        if (controller != null && controller.PlayerName.Value.Length > 0)
-            return controller.PlayerName.Value;
-
-        if (data != null && !string.IsNullOrWhiteSpace(data.userName))
-            return new FixedString32Bytes(data.userName);
-
-        return isBot ? new FixedString32Bytes("Bot") : new FixedString32Bytes("Unknown");
+            controller.Score.Value += points;
+        }
     }
 }
 

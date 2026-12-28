@@ -1,14 +1,12 @@
-using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// Contract for score tracking and ranking.
+/// Contract for reading the match ranking. Valid on every peer.
 /// </summary>
 public interface IScoreManager
 {
-    event Action<PlayerData> OnScoreChanged;
-    event Action<PlayerData> OnPlayerAdded;
-
-    PlayerData GetLeadingPlayer();
+    /// <summary>
+    /// Participants in the match, highest score first.
+    /// </summary>
     IReadOnlyList<PlayerData> GetRankedPlayersByScore();
 }
