@@ -117,7 +117,7 @@ public class GameManager : NetworkBehaviour, IGameManager
 #if UNITY_EDITOR
         ExtendRoundDeadlineAcrossEditorPause();
 #endif
-        TryCompleteRoundFromTimer();
+        EndRoundAtDeadline();
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
@@ -148,7 +148,10 @@ public class GameManager : NetworkBehaviour, IGameManager
     }
 #endif
 
-    private void TryCompleteRoundFromTimer()
+    /// <summary>
+    /// The only place a round ends. Anything that ends a round early moves the deadline instead.
+    /// </summary>
+    private void EndRoundAtDeadline()
     {
         if (!IsServer || matchPhase.Value != RaceContext.MatchPhase.Playing || NetworkManager.Singleton == null)
             return;
@@ -218,26 +221,21 @@ public class GameManager : NetworkBehaviour, IGameManager
         yield return new WaitUntil(() =>
             NetworkManager.ServerTime.Time >= countdownStart + countdownDuration);
 
-        double playStart = NetworkManager.ServerTime.Time;
-        roundEndServerTime.Value = playStart + Context.RoundDurationInSeconds;
-        SetMatchPhase(RaceContext.MatchPhase.Playing, playStart);
-
-        yield return new WaitUntil(() => NetworkManager.ServerTime.Time >= roundEndServerTime.Value);
-
-        SetMatchPhase(RaceContext.MatchPhase.Completed, NetworkManager.ServerTime.Time);
+        StartRound();
     }
 
     private IEnumerator SkipToPlayingCoroutine()
     {
         yield return new WaitUntil(() => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening);
 
+        StartRound();
+    }
+
+    private void StartRound()
+    {
         double playStart = NetworkManager.ServerTime.Time;
         roundEndServerTime.Value = playStart + Context.RoundDurationInSeconds;
         SetMatchPhase(RaceContext.MatchPhase.Playing, playStart);
-
-        yield return new WaitUntil(() => NetworkManager.ServerTime.Time >= roundEndServerTime.Value);
-
-        SetMatchPhase(RaceContext.MatchPhase.Completed, NetworkManager.ServerTime.Time);
     }
 
     private bool HasRequiredReadyParticipants()
