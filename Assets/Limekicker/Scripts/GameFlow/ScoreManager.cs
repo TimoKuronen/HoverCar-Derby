@@ -7,13 +7,16 @@ using VContainer;
 
 /// <summary>
 /// Awards points on the server and ranks participants on every peer. Each car's replicated
-/// PlayerController.Score is the only place points are stored.
+/// PlayerController.Score is the only place points are stored. Scores are final once the round is
+/// completed, so every peer shows the same results.
 /// </summary>
 public class ScoreManager : IScoreManager, IDisposable
 {
     private PlayerTracker playerTracker;
     private EventBinding<DamageDealtEvent> damageDealtEvent;
     private EventBinding<CollectibleCollectedEvent> collectibleCollectedEvent;
+    private EventBinding<GameStateChangeEvent> gameStateChangeEvent;
+    private bool isRoundCompleted;
 
     [Inject]
     public void Construct(PlayerTracker playerTracker)
@@ -22,8 +25,10 @@ public class ScoreManager : IScoreManager, IDisposable
 
         damageDealtEvent = new EventBinding<DamageDealtEvent>(HandleDamageDealt);
         collectibleCollectedEvent = new EventBinding<CollectibleCollectedEvent>(HandleCollectibleCollected);
+        gameStateChangeEvent = new EventBinding<GameStateChangeEvent>(HandleGameStateChange);
         EventBus<DamageDealtEvent>.Register(damageDealtEvent);
         EventBus<CollectibleCollectedEvent>.Register(collectibleCollectedEvent);
+        EventBus<GameStateChangeEvent>.Register(gameStateChangeEvent);
     }
 
     public IReadOnlyList<PlayerData> GetRankedPlayersByScore()
@@ -50,6 +55,12 @@ public class ScoreManager : IScoreManager, IDisposable
     {
         EventBus<DamageDealtEvent>.Unregister(damageDealtEvent);
         EventBus<CollectibleCollectedEvent>.Unregister(collectibleCollectedEvent);
+        EventBus<GameStateChangeEvent>.Unregister(gameStateChangeEvent);
+    }
+
+    private void HandleGameStateChange(GameStateChangeEvent @event)
+    {
+        isRoundCompleted = @event.NewState is RaceCompletionState;
     }
 
     /// <summary>
@@ -72,7 +83,7 @@ public class ScoreManager : IScoreManager, IDisposable
     // Collectible events are raised on clients too, for presentation. Only the server awards points.
     private void AwardPoints(ulong networkObjectId, int points)
     {
-        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
+        if (isRoundCompleted || NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             return;
 
         NetworkObject player = playerTracker.GetPlayerByNetworkObjectId(networkObjectId);

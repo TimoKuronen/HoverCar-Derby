@@ -136,11 +136,11 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Player spawn | `PlayerSpawnManager`; cars are built by `CarFactory`; respawn point choice in `SpawnSelection` (`Limekicker.Spawning` assembly) |
 | Cars in the scene | `PlayerTracker`, one per game scene, filled when a car spawns on any peer; injected into scoring, spawning, collectibles and the scoreboard |
 | Movement check | `ServerMovementGuard`; rules in `MovementRules` and `MovementViolationLog` (`Limekicker.MovementAuthority` assembly) |
-| Round start/end | `GameManager` + `GameStates/*` |
+| Round start/end | `GameManager` + `GameStates/*`; the round ends in one place, when server time reaches the replicated round deadline |
 | Countdown and round clock | `MatchTimer`, derived from server time on every peer; read by the countdown and time views and the countdown sounds |
 | Pause | `MatchPauseController` via `IGameManager.TogglePause` |
 | Damage | `ServerPhysicsCollisionHandler` applies results; rules in `CollisionDamageCalculator`, owner report checks in `CollisionReportRules`, repeat suppression in `CollisionDeduplicator` (`Limekicker.DamageDecision` assembly) |
-| Score | `ScoreManager` + `DamageDealtEvent`; points held in the replicated `PlayerController.Score`, points and ranking rules in `ScoreRules` (`Limekicker.DamageDecision` assembly) |
+| Score | `ScoreManager` + `DamageDealtEvent`; points held in the replicated `PlayerController.Score`, points and ranking rules in `ScoreRules` (`Limekicker.DamageDecision` assembly); no points are awarded once the round is completed |
 | PlayScene menus | `GameUiPresenterBootstrap`, pause / round-results presenters |
 | Session leave / rematch | `SessionFlow.LeaveAsync` / `MatchRestarter` |
 | Player notifications | `SessionNotifications` + `NotificationConsoleView` |
