@@ -11,6 +11,7 @@ Assets/Limekicker/
 ├── Settings/               NGO default prefabs, Input System assets
 ├── Scripts/
 │   ├── GameFlow/           Match orchestration, score, timer, pause
+│   │   └── Roster/         Who takes part and who is ready (own assembly)
 │   ├── Networking/         Connection, host/client/server, UGS services
 │   │   ├── Client/SignIn/  Sign-in retry policy (own assembly)
 │   │   ├── Session/        Guard that allows one host or join at a time (own assembly)
@@ -38,7 +39,7 @@ Assets/Limekicker/
 │   │   └── Lobby/          Session browser view and rows
 │   ├── Audio/              Cues, AudioService
 │   ├── Cameras/            Cinemachine, dolly intros
-│   ├── Debug/              Dev toggles, multi-instance join code hand-off
+│   ├── Debug/              Dev toggles, round timing shortcuts, multi-instance join code hand-off
 │   └── Editor/             Custom inspectors and drawers
 ├── Scriptables/            Map data, car data, audio cues
 └── Tests/                  Edit-mode tests
@@ -73,7 +74,7 @@ flowchart TD
 
 | Name | Role |
 |------|------|
-| `GameManager` (PlayScene) | Match/race state machine; server-authoritative phases |
+| `GameManager` (PlayScene) | Match/race state machine; holds the replicated phase that `MatchFlow` writes on the server |
 | `ClientGameManager` | Client session: session join, disconnect |
 | `HostGameManager` | Host session: session create (starts the host), scene load, lock |
 | `SessionFlow` | Session actions for the UI, on top of both managers |
@@ -136,7 +137,8 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Player spawn | `PlayerSpawnManager`; cars are built by `CarFactory`; respawn point choice in `SpawnSelection` (`Limekicker.Spawning` assembly) |
 | Cars in the scene | `PlayerTracker`, one per game scene, filled when a car spawns on any peer; injected into scoring, spawning, collectibles and the scoreboard |
 | Movement check | `ServerMovementGuard`; rules in `MovementRules` and `MovementViolationLog` (`Limekicker.MovementAuthority` assembly) |
-| Round start/end | `GameManager` + `GameStates/*`; the round ends in one place, when server time reaches the replicated round deadline |
+| Round start/end | `MatchFlow` runs the phases on the server and ends the round in one place, when server time reaches the replicated deadline; `GameManager` holds the replicated phase and timing and enters the matching `GameStates/*` on every peer |
+| Participants and readiness | `ParticipantRoster` (`Limekicker.MatchRoster` assembly), one per game scene; `PlayerSpawnManager` registers cars and owners report ready through `GameManager` |
 | Countdown and round clock | `MatchTimer`, derived from server time on every peer; read by the countdown and time views and the countdown sounds |
 | Pause | `MatchPauseController` via `IGameManager.TogglePause` |
 | Damage | `ServerPhysicsCollisionHandler` applies results; rules in `CollisionDamageCalculator`, owner report checks in `CollisionReportRules`, repeat suppression in `CollisionDeduplicator` (`Limekicker.DamageDecision` assembly) |

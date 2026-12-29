@@ -12,7 +12,7 @@ public class PlayerSpawnManager : IDisposable
 {
     private INetworkServer networkServer;
     private readonly CarFactory carFactory;
-    private readonly IGameManager gameManager;
+    private readonly ParticipantRoster participantRoster;
     private readonly PlayerTracker playerTracker;
     private readonly HostGameManager hostGameManager;
 
@@ -22,11 +22,11 @@ public class PlayerSpawnManager : IDisposable
 
     public PlayerSpawnManager(
         CarFactory carFactory,
-        IGameManager gameManager,
+        ParticipantRoster participantRoster,
         PlayerTracker playerTracker,
         HostGameManager hostGameManager)
     {
-        this.gameManager = gameManager;
+        this.participantRoster = participantRoster;
         this.playerTracker = playerTracker;
         this.hostGameManager = hostGameManager;
         this.carFactory = carFactory;
@@ -166,7 +166,7 @@ public class PlayerSpawnManager : IDisposable
             Debug.LogWarning($"[PlayerSpawnManager] Could not find PlayerController on spawned instance for {userData.userName}");
         }
 
-        gameManager.RegisterParticipant(instance.NetworkObjectId);
+        participantRoster.Register(instance.NetworkObjectId);
     }
 
     private void HandleUserLeft(UserData userData)
@@ -185,7 +185,7 @@ public class PlayerSpawnManager : IDisposable
             return;
 
         spawnPointService.ReleaseSpawnPoint(playerObject);
-        gameManager.UnregisterParticipant(playerObject.NetworkObjectId);
+        participantRoster.Unregister(playerObject.NetworkObjectId);
         playerTracker.RemovePlayer(playerObject.NetworkObjectId);
         playerObject.Despawn(true);
     }
@@ -236,8 +236,8 @@ public class PlayerSpawnManager : IDisposable
             controller.PlayerName.Value = new Unity.Collections.FixedString32Bytes("Bot Player " + (botIndex + 1));
         }
 
-        gameManager.RegisterParticipant(botInstance.NetworkObjectId);
-        gameManager.MarkParticipantReady(botInstance.NetworkObjectId);
+        participantRoster.Register(botInstance.NetworkObjectId);
+        participantRoster.MarkReady(botInstance.NetworkObjectId);
     }
 
     /// <summary>
