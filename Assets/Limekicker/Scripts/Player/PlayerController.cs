@@ -37,13 +37,15 @@ public class PlayerController : NetworkBehaviour
 
     private IGameManager gameManager;
     private PlayerTracker playerTracker;
+    private ParticipantRoster participantRoster;
     private int pendingTeleports;
 
     [Inject]
-    public void Construct(IGameManager gameManager, PlayerTracker playerTracker)
+    public void Construct(IGameManager gameManager, PlayerTracker playerTracker, ParticipantRoster participantRoster)
     {
         this.gameManager = gameManager;
         this.playerTracker = playerTracker;
+        this.participantRoster = participantRoster;
     }
 
     private void Awake()
@@ -90,7 +92,7 @@ public class PlayerController : NetworkBehaviour
 
         if (IsServer)
         {
-            gameManager.UnregisterParticipant(NetworkObjectId);
+            participantRoster.Unregister(NetworkObjectId);
         }
 
         playerTracker.RemovePlayer(NetworkObjectId);

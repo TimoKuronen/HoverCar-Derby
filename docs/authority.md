@@ -11,7 +11,7 @@ Authority assigns each piece of state to either the **server** (referee) or the 
 | Collisions / damage | Server, from its own contact or an owner report | `ServerPhysicsCollisionHandler`; health via NetworkVariable |
 | Score | Server | `ScoreManager` awards points from `DamageDealtEvent` / collectibles into the car's replicated `PlayerController.Score` until the round is completed |
 | Join approval | Server | `NetworkServer.ApprovalCheck` applies `JoinApproval`: a client needs a well-formed payload and an auth id no connected player holds. The auth id is the one the client declares |
-| Match phases / timer | Server | `GameManager` NetworkVariables; a server coroutine runs the phases up to play, and the round ends at the replicated deadline |
+| Match phases / timer | Server | `GameManager` NetworkVariables, written by `MatchFlow`: it runs the phases up to play and ends the round at the replicated deadline |
 | Collectible consumption | Server | Server marks processed; clients observe |
 | VFX / audio | Presentation | EventBus / ClientRpc — not gameplay-authoritative |
 | HUD scoreboard, results, victory camera | Local, from the replicated score | `ScoreDisplayPresenter` follows each car's score; results and victory camera use the `ScoreManager` ranking |

@@ -13,6 +13,7 @@ public class GameLifetimeScope : LifetimeScope
     protected override void Configure(IContainerBuilder builder)
     {
         builder.Register<PlayerTracker>(Lifetime.Scoped);
+        builder.Register<ParticipantRoster>(Lifetime.Scoped);
         builder.Register<IScoreManager, ScoreManager>(Lifetime.Scoped);
 
         var gameManager = FindFirstObjectByType<GameManager>();

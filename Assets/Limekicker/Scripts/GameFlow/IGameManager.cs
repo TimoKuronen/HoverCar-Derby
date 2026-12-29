@@ -1,7 +1,7 @@
 using Unity.Netcode;
 
 /// <summary>
-/// Contract for match orchestration, pause control, and participant registration.
+/// Contract for match state, pause control, and ready reports.
 /// </summary>
 public interface IGameManager
 {
@@ -13,8 +13,5 @@ public interface IGameManager
     void ReturnToPreviousState();
     void TogglePause();
 
-    void RegisterParticipant(ulong networkObjectId);
-    void MarkParticipantReady(ulong networkObjectId);
-    void UnregisterParticipant(ulong networkObjectId);
     void ReportPlayerReadyServerRpc(ulong participantNetworkObjectId, RpcParams rpcParams = default);
 }

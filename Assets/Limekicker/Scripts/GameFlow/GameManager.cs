@@ -1,12 +1,10 @@
-using System.Collections;
-using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using VContainer;
 
 /// <summary>
-/// Server-authoritative orchestrator for match phases, state transitions, and participant readiness.
+/// Holds the replicated match phase and timing, and turns phase changes into local game states on every
+/// peer. The server's phase schedule is in <see cref="MatchFlow"/>.
 /// </summary>
 public class GameManager : NetworkBehaviour, IGameManager
 {
@@ -14,17 +12,16 @@ public class GameManager : NetworkBehaviour, IGameManager
     [SerializeField] private RaceContext context;
 
     private IGameState currentState;
-    private IGameState previousState;
     private IScoreManager scoreManager;
     private PlayerTracker playerTracker;
+    private ParticipantRoster participantRoster;
     private HostGameManager hostGameManager;
     private MatchPauseController pauseController;
 
     private PlayerSpawnManager playerSpawnManager;
+    private MatchFlow matchFlow;
+    private MatchDevTools matchDevTools;
     private Coroutine matchFlowCoroutine;
-
-    private readonly HashSet<ulong> registeredParticipants = new();
-    private readonly HashSet<ulong> readyParticipants = new();
 
     private readonly NetworkVariable<RaceContext.MatchPhase> matchPhase = new NetworkVariable<RaceContext.MatchPhase>(
         RaceContext.MatchPhase.WaitingForPlayers,
@@ -42,7 +39,6 @@ public class GameManager : NetworkBehaviour, IGameManager
         NetworkVariableWritePermission.Server);
 
     private RaceContext.MatchPhase lastAppliedPhase = RaceContext.MatchPhase.WaitingForPlayers;
-    private bool serverMatchFlowStarted;
 
     public MatchTimer MatchTimer { get; private set; }
     public IGameState CurrentGameState => currentState;
@@ -55,14 +51,16 @@ public class GameManager : NetworkBehaviour, IGameManager
     public void Construct(
         IScoreManager scoreManager,
         PlayerTracker playerTracker,
+        ParticipantRoster participantRoster,
         CarFactory carFactory,
         HostGameManager hostGameManager)
     {
         this.scoreManager = scoreManager;
         this.playerTracker = playerTracker;
+        this.participantRoster = participantRoster;
         this.hostGameManager = hostGameManager;
 
-        playerSpawnManager = new PlayerSpawnManager(carFactory, this, playerTracker, hostGameManager);
+        playerSpawnManager = new PlayerSpawnManager(carFactory, participantRoster, playerTracker, hostGameManager);
         pauseController = new MatchPauseController(() => currentState, ChangeState);
         MatchTimer = new MatchTimer(
             context,
@@ -80,21 +78,8 @@ public class GameManager : NetworkBehaviour, IGameManager
     {
         matchPhase.OnValueChanged += HandleMatchPhaseChanged;
 
-        if (IsServer && !serverMatchFlowStarted)
-        {
-            serverMatchFlowStarted = true;
-
-            if (DevMenuOptions.IsSkipCountdownEnabled())
-            {
-                matchFlowCoroutine = StartCoroutine(SkipToPlayingCoroutine());
-            }
-            else
-            {
-                double cinematicStart = NetworkManager.ServerTime.Time + Context.PhaseReplicationBufferSeconds;
-                SetMatchPhase(RaceContext.MatchPhase.Cinematic, cinematicStart);
-                matchFlowCoroutine = StartCoroutine(ServerMatchFlowCoroutine(cinematicStart));
-            }
-        }
+        if (IsServer && matchFlow == null)
+            StartMatchFlow();
 
         ApplyMatchPhase(matchPhase.Value);
     }
@@ -114,81 +99,13 @@ public class GameManager : NetworkBehaviour, IGameManager
     {
         currentState?.Update();
         MatchTimer?.Tick();
-#if UNITY_EDITOR
-        ExtendRoundDeadlineAcrossEditorPause();
-#endif
-        EndRoundAtDeadline();
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
-            DevSetRemainingRoundSeconds(1);
-#endif
-    }
-
-#if UNITY_EDITOR
-    private const double EditorPauseGapSeconds = 1d;
-    private double lastServerTimeSample = -1d;
-
-    // Pausing the editor freezes frames while real time (and so the shared server clock) jumps on resume.
-    // The server pushes the round deadline out by that jump so the round pauses for every peer.
-    private void ExtendRoundDeadlineAcrossEditorPause()
-    {
-        if (!IsServer || NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
-        {
-            lastServerTimeSample = -1d;
-            return;
-        }
-
-        double now = NetworkManager.ServerTime.Time;
-        double gap = lastServerTimeSample < 0d ? 0d : now - lastServerTimeSample;
-        lastServerTimeSample = now;
-
-        if (gap > EditorPauseGapSeconds && matchPhase.Value == RaceContext.MatchPhase.Playing && roundEndServerTime.Value > 0d)
-            roundEndServerTime.Value += gap;
-    }
-#endif
-
-    /// <summary>
-    /// The only place a round ends. Anything that ends a round early moves the deadline instead.
-    /// </summary>
-    private void EndRoundAtDeadline()
-    {
-        if (!IsServer || matchPhase.Value != RaceContext.MatchPhase.Playing || NetworkManager.Singleton == null)
+        if (!IsServer || matchFlow == null)
             return;
 
-        if (roundEndServerTime.Value <= 0d)
-            return;
-
-        if (NetworkManager.ServerTime.Time >= roundEndServerTime.Value)
-            SetMatchPhase(RaceContext.MatchPhase.Completed, NetworkManager.ServerTime.Time);
-    }
-
-    public void RegisterParticipant(ulong networkObjectId)
-    {
-        if (!IsServer)
-            return;
-
-        registeredParticipants.Add(networkObjectId);
-    }
-
-    public void MarkParticipantReady(ulong networkObjectId)
-    {
-        if (!IsServer)
-            return;
-
-        if (!registeredParticipants.Contains(networkObjectId))
-            return;
-
-        readyParticipants.Add(networkObjectId);
-    }
-
-    public void UnregisterParticipant(ulong networkObjectId)
-    {
-        if (!IsServer)
-            return;
-
-        registeredParticipants.Remove(networkObjectId);
-        readyParticipants.Remove(networkObjectId);
+        matchDevTools.ExtendRoundAcrossEditorPause();
+        matchFlow.EndRoundAtDeadline();
+        matchDevTools.HandleShortcuts();
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -203,55 +120,24 @@ public class GameManager : NetworkBehaviour, IGameManager
         if (netObj.OwnerClientId != rpcParams.Receive.SenderClientId)
             return;
 
-        MarkParticipantReady(participantNetworkObjectId);
+        participantRoster.MarkReady(participantNetworkObjectId);
     }
 
-    private IEnumerator ServerMatchFlowCoroutine(double cinematicStart)
+    private void StartMatchFlow()
     {
-        yield return new WaitUntil(() => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening);
+        matchFlow = new MatchFlow(
+            NetworkManager,
+            context,
+            participantRoster,
+            hostGameManager,
+            matchPhase,
+            phaseStartServerTime,
+            roundEndServerTime);
+        matchDevTools = new MatchDevTools(NetworkManager, matchFlow);
 
-        yield return new WaitUntil(() =>
-            HasRequiredReadyParticipants() &&
-            NetworkManager.ServerTime.Time >= cinematicStart + Context.CinematicDurationSeconds);
-
-        double countdownStart = NetworkManager.ServerTime.Time;
-        SetMatchPhase(RaceContext.MatchPhase.Countdown, countdownStart);
-
-        float countdownDuration = Context.CountdownIntervalSeconds * 3f + Context.CountdownGoDelaySeconds;
-        yield return new WaitUntil(() =>
-            NetworkManager.ServerTime.Time >= countdownStart + countdownDuration);
-
-        StartRound();
-    }
-
-    private IEnumerator SkipToPlayingCoroutine()
-    {
-        yield return new WaitUntil(() => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening);
-
-        StartRound();
-    }
-
-    private void StartRound()
-    {
-        double playStart = NetworkManager.ServerTime.Time;
-        roundEndServerTime.Value = playStart + Context.RoundDurationInSeconds;
-        SetMatchPhase(RaceContext.MatchPhase.Playing, playStart);
-    }
-
-    private bool HasRequiredReadyParticipants()
-    {
-        return readyParticipants.Count >= Context.RequiredPlayerCount;
-    }
-
-    private void SetMatchPhase(RaceContext.MatchPhase phase, double startServerTime)
-    {
-        phaseStartServerTime.Value = startServerTime;
-        matchPhase.Value = phase;
-
-        if (phase == RaceContext.MatchPhase.Countdown || phase == RaceContext.MatchPhase.Playing)
-        {
-            _ = hostGameManager.LockSessionAsync();
-        }
+        matchFlowCoroutine = StartCoroutine(DevMenuOptions.IsSkipCountdownEnabled()
+            ? matchFlow.SkipToRoundStart()
+            : matchFlow.RunToRoundStart());
     }
 
     private void HandleMatchPhaseChanged(RaceContext.MatchPhase previous, RaceContext.MatchPhase current)
@@ -281,9 +167,6 @@ public class GameManager : NetworkBehaviour, IGameManager
 
     public void ChangeState(IGameState newState)
     {
-        if (newState is not PauseState && currentState is not PauseState)
-            previousState = currentState;
-
         currentState?.Exit();
         currentState = newState;
         currentState.Enter();
@@ -302,27 +185,13 @@ public class GameManager : NetworkBehaviour, IGameManager
 
     public void ReturnToPreviousState()
     {
-        if (pauseController != null && pauseController.TryResumeFromPause())
-            return;
-
-        if (previousState != null)
-            ChangeState(previousState);
+        pauseController?.TryResumeFromPause();
     }
 
     public void TogglePause()
     {
         pauseController?.TogglePause();
     }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-    private void DevSetRemainingRoundSeconds(int seconds)
-    {
-        if (!IsServer || matchPhase.Value != RaceContext.MatchPhase.Playing || NetworkManager.Singleton == null)
-            return;
-
-        roundEndServerTime.Value = NetworkManager.ServerTime.Time + seconds;
-    }
-#endif
 
     public override void OnDestroy()
     {
