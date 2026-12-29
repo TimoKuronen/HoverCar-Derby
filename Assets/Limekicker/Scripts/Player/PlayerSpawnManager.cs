@@ -13,15 +13,21 @@ public class PlayerSpawnManager : IDisposable
     private INetworkServer networkServer;
     private readonly CarFactory carFactory;
     private readonly IGameManager gameManager;
+    private readonly PlayerTracker playerTracker;
     private readonly HostGameManager hostGameManager;
 
     private SpawnPointService spawnPointService = new();
     private HashSet<ulong> spawnedClientIds = new();
     private bool botSpawned = false;
 
-    public PlayerSpawnManager(CarFactory carFactory, IGameManager gameManager, HostGameManager hostGameManager)
+    public PlayerSpawnManager(
+        CarFactory carFactory,
+        IGameManager gameManager,
+        PlayerTracker playerTracker,
+        HostGameManager hostGameManager)
     {
         this.gameManager = gameManager;
+        this.playerTracker = playerTracker;
         this.hostGameManager = hostGameManager;
         this.carFactory = carFactory;
     }
@@ -80,7 +86,7 @@ public class PlayerSpawnManager : IDisposable
     private void HandleCarRespawn(CarManager obj, System.Action onTeleportComplete)
     {
         NetworkObject respawning = obj.PlayerController.NetworkObject;
-        var otherPositions = gameManager.PlayerTracker.GetAllPlayers()
+        var otherPositions = playerTracker.GetAllPlayers()
             .Where(player => player != null && player != respawning)
             .Select(player => player.transform.position)
             .ToList();
@@ -180,7 +186,7 @@ public class PlayerSpawnManager : IDisposable
 
         spawnPointService.ReleaseSpawnPoint(playerObject);
         gameManager.UnregisterParticipant(playerObject.NetworkObjectId);
-        gameManager.PlayerTracker?.RemovePlayer(playerObject.NetworkObjectId);
+        playerTracker.RemovePlayer(playerObject.NetworkObjectId);
         playerObject.Despawn(true);
     }
 

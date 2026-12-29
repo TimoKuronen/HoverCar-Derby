@@ -19,7 +19,7 @@ public class CollectibleSpawner : MonoBehaviour
     [SerializeField] private float minDistanceFromCollectibles = 10f;
     [SerializeField] private float minDistanceFromCars = 10f;
 
-    private IGameManager gameManager;
+    private PlayerTracker playerTracker;
     private CollectibleType previouslySpawnedCollectible;
     private readonly List<CollisionCollectible> activeCollectibles = new();
     private readonly List<CollisionCollectible> candidatePrefabs = new();
@@ -32,9 +32,9 @@ public class CollectibleSpawner : MonoBehaviour
     private EventBinding<GameStateChangeEvent> gameStateChangeEvent;
 
     [Inject]
-    public void Construct(IGameManager gameManager)
+    public void Construct(PlayerTracker playerTracker)
     {
-        this.gameManager = gameManager;
+        this.playerTracker = playerTracker;
 
         gameStateChangeEvent = new EventBinding<GameStateChangeEvent>(HandleGameStateChange);
     }
@@ -113,7 +113,7 @@ public class CollectibleSpawner : MonoBehaviour
         spawnPosition = default;
 
         carPositions.Clear();
-        foreach (var player in gameManager.PlayerTracker.GetAllPlayers())
+        foreach (var player in playerTracker.GetAllPlayers())
         {
             carPositions.Add(player.transform.position);
         }

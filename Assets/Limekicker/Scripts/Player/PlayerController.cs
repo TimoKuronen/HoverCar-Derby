@@ -36,12 +36,14 @@ public class PlayerController : NetworkBehaviour
     );
 
     private IGameManager gameManager;
+    private PlayerTracker playerTracker;
     private int pendingTeleports;
 
     [Inject]
-    public void Construct(IGameManager gameManager)
+    public void Construct(IGameManager gameManager, PlayerTracker playerTracker)
     {
         this.gameManager = gameManager;
+        this.playerTracker = playerTracker;
     }
 
     private void Awake()
@@ -91,7 +93,7 @@ public class PlayerController : NetworkBehaviour
             gameManager.UnregisterParticipant(NetworkObjectId);
         }
 
-        gameManager.PlayerTracker?.RemovePlayer(NetworkObjectId);
+        playerTracker.RemovePlayer(NetworkObjectId);
 
         EventBus<GameStateChangeEvent>.Unregister(gameStateChangeEvent);
     }

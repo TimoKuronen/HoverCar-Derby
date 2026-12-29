@@ -8,7 +8,7 @@ using Unity.Netcode;
 public class ScoreDisplayPresenter : BasePresenter
 {
     private readonly IScoreDisplayView view;
-    private readonly IGameManager gameManager;
+    private readonly PlayerTracker playerTracker;
     private readonly HashSet<ulong> registeredCarIds = new();
     private readonly Dictionary<ulong, PlayerController> trackedControllers = new();
     private readonly Dictionary<ulong, NetworkVariable<int>.OnValueChangedDelegate> scoreChangedCallbacks = new();
@@ -18,10 +18,10 @@ public class ScoreDisplayPresenter : BasePresenter
     private EventBinding<PlayerRemovedEvent> playerRemovedBinding;
     private EventBinding<GameStateChangeEvent> gameStateChangeBinding;
 
-    public ScoreDisplayPresenter(IScoreDisplayView view, IGameManager gameManager)
+    public ScoreDisplayPresenter(IScoreDisplayView view, PlayerTracker playerTracker)
     {
         this.view = view;
-        this.gameManager = gameManager;
+        this.playerTracker = playerTracker;
     }
 
     protected override void SubscribeToModels()
@@ -60,10 +60,7 @@ public class ScoreDisplayPresenter : BasePresenter
 
     private void RegisterTrackedPlayers()
     {
-        if (gameManager?.PlayerTracker == null)
-            return;
-
-        foreach (NetworkObject playerObject in gameManager.PlayerTracker.GetAllPlayers())
+        foreach (NetworkObject playerObject in playerTracker.GetAllPlayers())
         {
             if (playerObject != null && playerObject.TryGetComponent(out PlayerController controller))
                 RegisterPlayerController(controller);

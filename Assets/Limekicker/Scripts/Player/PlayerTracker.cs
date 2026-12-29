@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using Unity.Netcode;
 
 /// <summary>
-/// Registry of spawned player network objects keyed by object id.
+/// Registry of spawned cars, bots included, keyed by network object id. One instance per game scene.
 /// </summary>
 public class PlayerTracker : IDisposable
 {
-    public static Dictionary<ulong, NetworkObject> players = new();
+    private readonly Dictionary<ulong, NetworkObject> players = new();
 
     private EventBinding<PlayerSpawnedEvent> playerSpawnEvent;
 

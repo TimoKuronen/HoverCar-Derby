@@ -11,12 +11,15 @@ using VContainer;
 /// </summary>
 public class ScoreManager : IScoreManager, IDisposable
 {
+    private PlayerTracker playerTracker;
     private EventBinding<DamageDealtEvent> damageDealtEvent;
     private EventBinding<CollectibleCollectedEvent> collectibleCollectedEvent;
 
     [Inject]
-    public void Construct()
+    public void Construct(PlayerTracker playerTracker)
     {
+        this.playerTracker = playerTracker;
+
         damageDealtEvent = new EventBinding<DamageDealtEvent>(HandleDamageDealt);
         collectibleCollectedEvent = new EventBinding<CollectibleCollectedEvent>(HandleCollectibleCollected);
         EventBus<DamageDealtEvent>.Register(damageDealtEvent);
@@ -26,7 +29,7 @@ public class ScoreManager : IScoreManager, IDisposable
     public IReadOnlyList<PlayerData> GetRankedPlayersByScore()
     {
         var ranked = new List<PlayerData>();
-        foreach (NetworkObject player in PlayerTracker.players.Values)
+        foreach (NetworkObject player in playerTracker.GetAllPlayers())
         {
             if (player == null || !player.IsSpawned || !player.TryGetComponent(out PlayerController controller))
                 continue;
@@ -67,17 +70,14 @@ public class ScoreManager : IScoreManager, IDisposable
     }
 
     // Collectible events are raised on clients too, for presentation. Only the server awards points.
-    private static void AwardPoints(ulong networkObjectId, int points)
+    private void AwardPoints(ulong networkObjectId, int points)
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             return;
 
-        if (PlayerTracker.players.TryGetValue(networkObjectId, out NetworkObject player) &&
-            player != null &&
-            player.TryGetComponent(out PlayerController controller))
-        {
+        NetworkObject player = playerTracker.GetPlayerByNetworkObjectId(networkObjectId);
+        if (player != null && player.TryGetComponent(out PlayerController controller))
             controller.Score.Value += points;
-        }
     }
 }
 
