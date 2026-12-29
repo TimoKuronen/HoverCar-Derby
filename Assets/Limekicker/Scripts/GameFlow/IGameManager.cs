@@ -6,7 +6,6 @@ using Unity.Netcode;
 public interface IGameManager
 {
     RaceContext Context { get; }
-    PlayerTracker PlayerTracker { get; }
     MatchTimer MatchTimer { get; }
     IGameState CurrentGameState { get; }
     RaceContext.MatchPhase CurrentMatchPhase { get; }

@@ -40,7 +40,7 @@ Assets/Limekicker/
 │   ├── Cameras/            Cinemachine, dolly intros
 │   ├── Debug/              Dev toggles, multi-instance join code hand-off
 │   └── Editor/             Custom inspectors and drawers
-├── Scriptables/            Map data, car data, timer/countdown assets, audio cues
+├── Scriptables/            Map data, car data, audio cues
 └── Tests/                  Edit-mode tests
 ```
 
@@ -134,6 +134,7 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Host / join | `MainMenuView` / `MainMenuPresenter` → `SessionFlow` → Host/Client game managers |
 | Session browser | `LobbiesView` / `LobbiesPresenter` → `SessionFlow` |
 | Player spawn | `PlayerSpawnManager`; cars are built by `CarFactory`; respawn point choice in `SpawnSelection` (`Limekicker.Spawning` assembly) |
+| Cars in the scene | `PlayerTracker`, one per game scene, filled when a car spawns on any peer; injected into scoring, spawning, collectibles and the scoreboard |
 | Movement check | `ServerMovementGuard`; rules in `MovementRules` and `MovementViolationLog` (`Limekicker.MovementAuthority` assembly) |
 | Round start/end | `GameManager` + `GameStates/*` |
 | Countdown and round clock | `MatchTimer`, derived from server time on every peer; read by the countdown and time views and the countdown sounds |

@@ -16,6 +16,7 @@ public class GameManager : NetworkBehaviour, IGameManager
     private IGameState currentState;
     private IGameState previousState;
     private IScoreManager scoreManager;
+    private PlayerTracker playerTracker;
     private HostGameManager hostGameManager;
     private MatchPauseController pauseController;
 
@@ -44,7 +45,6 @@ public class GameManager : NetworkBehaviour, IGameManager
     private bool serverMatchFlowStarted;
 
     public MatchTimer MatchTimer { get; private set; }
-    public PlayerTracker PlayerTracker { get; private set; }
     public IGameState CurrentGameState => currentState;
     public bool CanPause => pauseController != null && pauseController.CanPause;
     public RaceContext Context => context;
@@ -52,13 +52,17 @@ public class GameManager : NetworkBehaviour, IGameManager
     public double PhaseStartServerTime => phaseStartServerTime.Value;
 
     [Inject]
-    public void Construct(IScoreManager scoreManager, CarFactory carFactory, HostGameManager hostGameManager)
+    public void Construct(
+        IScoreManager scoreManager,
+        PlayerTracker playerTracker,
+        CarFactory carFactory,
+        HostGameManager hostGameManager)
     {
         this.scoreManager = scoreManager;
+        this.playerTracker = playerTracker;
         this.hostGameManager = hostGameManager;
 
-        PlayerTracker = new PlayerTracker();
-        playerSpawnManager = new PlayerSpawnManager(carFactory, this, hostGameManager);
+        playerSpawnManager = new PlayerSpawnManager(carFactory, this, playerTracker, hostGameManager);
         pauseController = new MatchPauseController(() => currentState, ChangeState);
         MatchTimer = new MatchTimer(
             context,
@@ -295,7 +299,7 @@ public class GameManager : NetworkBehaviour, IGameManager
         if (ranked.Count == 0)
             return null;
 
-        return PlayerTracker.GetPlayerByNetworkObjectId(ranked[0].NetworkObjectId);
+        return playerTracker.GetPlayerByNetworkObjectId(ranked[0].NetworkObjectId);
     }
 
     public void ReturnToPreviousState()
@@ -325,9 +329,6 @@ public class GameManager : NetworkBehaviour, IGameManager
     public override void OnDestroy()
     {
         currentState?.Exit();
-
-        PlayerTracker?.Dispose();
-        PlayerTracker = null;
 
         playerSpawnManager?.Dispose();
 

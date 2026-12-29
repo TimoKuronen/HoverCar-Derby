@@ -11,6 +11,7 @@ public class GameUiPresenterBootstrap : IStartable, IDisposable
 {
     private readonly IGameManager gameManager;
     private readonly IScoreManager scoreManager;
+    private readonly PlayerTracker playerTracker;
     private readonly SessionFlow sessionFlow;
     private readonly MatchRestarter matchRestarter;
     private readonly List<BasePresenter> presenters = new();
@@ -19,11 +20,13 @@ public class GameUiPresenterBootstrap : IStartable, IDisposable
     public GameUiPresenterBootstrap(
         IGameManager gameManager,
         IScoreManager scoreManager,
+        PlayerTracker playerTracker,
         SessionFlow sessionFlow,
         MatchRestarter matchRestarter)
     {
         this.gameManager = gameManager;
         this.scoreManager = scoreManager;
+        this.playerTracker = playerTracker;
         this.sessionFlow = sessionFlow;
         this.matchRestarter = matchRestarter;
     }
@@ -37,7 +40,7 @@ public class GameUiPresenterBootstrap : IStartable, IDisposable
             new RoundResultsPresenter(view, gameManager, scoreManager, sessionFlow, matchRestarter));
 
         InitializePresenter(FindView<ScoreDisplayView>(), view =>
-            new ScoreDisplayPresenter(view, gameManager));
+            new ScoreDisplayPresenter(view, playerTracker));
 
         InitializePresenter(FindView<GameplayHudView>(), view =>
             new GameplayHudPresenter(view, gameManager));
