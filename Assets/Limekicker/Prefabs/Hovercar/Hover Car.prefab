@@ -83,6 +83,7 @@ GameObject:
   - component: {fileID: 2510350370778634378}
   - component: {fileID: -1202630498088015474}
   - component: {fileID: 8347291056482736194}
+  - component: {fileID: 6120438817265093471}
   m_Layer: 3
   m_Name: Hover Car
   m_TagString: Vehicle
@@ -414,11 +415,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   minImpactForce: 5
+  collisionCooldown: 0.5
+  damage:
+    damageMultiplier: 1
+    minDamageThreshold: 5
+    idleSpeedThreshold: 2
+    decentSpeedThreshold: 8
+  reportChecks:
+    speedTolerance: 1.5
+    impactSpeedFactor: 1.25
+    impactSlack: 3
+    maxCarSeparation: 12
+    maxContactDistance: 10
+    minNormalAlignment: 0.1
+--- !u!114 &6120438817265093471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b470a447269443a8cca04dfcafa868d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   explosiveForceMultiplier: 500
   upwardModifier: 0.5
-  damageMultiplier: 1
-  minDamageThreshold: 5
-  collisionCooldown: 0.5
 --- !u!114 &-1202630498088015474
 MonoBehaviour:
   m_ObjectHideFlags: 0
