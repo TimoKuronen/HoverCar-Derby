@@ -27,8 +27,15 @@ public class GameLifetimeScope : LifetimeScope
         builder.RegisterBuildCallback(resolver => resolver.Resolve<CarFactory>().RegisterPrefabHandlers());
 
         builder.Register<MatchRestarter>(Lifetime.Scoped);
-        builder.RegisterEntryPoint<PlayerSpawnManager>(Lifetime.Scoped);
+        builder.Register<SpawnPointService>(Lifetime.Scoped);
+        builder.Register<CarTeleporter>(Lifetime.Scoped);
+        builder.Register<CarSpawner>(Lifetime.Scoped);
+
+        // Entry points start in this order: the UI listens before the first car spawns.
         builder.RegisterEntryPoint<GameUiPresenterBootstrap>(Lifetime.Scoped);
+        builder.RegisterEntryPoint<CarRespawner>(Lifetime.Scoped);
+        builder.RegisterEntryPoint<PlayerSpawnManager>(Lifetime.Scoped);
+
         builder.RegisterComponentInHierarchy<GasButton>();
         builder.RegisterComponentInHierarchy<BrakeButton>();
         builder.RegisterComponentInHierarchy<CollectibleSpawner>();

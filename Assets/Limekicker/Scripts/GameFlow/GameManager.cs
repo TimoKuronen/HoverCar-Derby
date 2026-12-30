@@ -18,7 +18,6 @@ public class GameManager : NetworkBehaviour, IGameManager
     private HostGameManager hostGameManager;
     private MatchPauseController pauseController;
 
-    private PlayerSpawnManager playerSpawnManager;
     private MatchFlow matchFlow;
     private MatchDevTools matchDevTools;
     private Coroutine matchFlowCoroutine;
@@ -52,7 +51,6 @@ public class GameManager : NetworkBehaviour, IGameManager
         IScoreManager scoreManager,
         PlayerTracker playerTracker,
         ParticipantRoster participantRoster,
-        CarFactory carFactory,
         HostGameManager hostGameManager)
     {
         this.scoreManager = scoreManager;
@@ -60,18 +58,12 @@ public class GameManager : NetworkBehaviour, IGameManager
         this.participantRoster = participantRoster;
         this.hostGameManager = hostGameManager;
 
-        playerSpawnManager = new PlayerSpawnManager(carFactory, participantRoster, playerTracker, hostGameManager);
         pauseController = new MatchPauseController(() => currentState, ChangeState);
         MatchTimer = new MatchTimer(
             context,
             matchPhase,
             phaseStartServerTime,
             roundEndServerTime);
-    }
-
-    void Start()
-    {
-        StartCoroutine(playerSpawnManager.Initialize());
     }
 
     public override void OnNetworkSpawn()
@@ -196,8 +188,6 @@ public class GameManager : NetworkBehaviour, IGameManager
     public override void OnDestroy()
     {
         currentState?.Exit();
-
-        playerSpawnManager?.Dispose();
 
         if (matchFlowCoroutine != null)
             StopCoroutine(matchFlowCoroutine);
