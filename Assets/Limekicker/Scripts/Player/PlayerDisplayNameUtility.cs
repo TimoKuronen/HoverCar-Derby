@@ -1,11 +1,18 @@
 using Unity.Collections;
 
 /// <summary>
-/// Helpers for default join-order player display names.
+/// Player display names, with a join-order name for players who have not chosen one.
 /// </summary>
 public static class PlayerDisplayNameUtility
 {
-    public static bool ShouldUseJoinOrderName(string userName)
+    public static FixedString32Bytes BuildDisplayName(string userName, int joinOrderOneBased)
+    {
+        return ShouldUseJoinOrderName(userName)
+            ? new FixedString32Bytes($"Player {joinOrderOneBased}")
+            : new FixedString32Bytes(userName);
+    }
+
+    private static bool ShouldUseJoinOrderName(string userName)
     {
         if (string.IsNullOrWhiteSpace(userName))
             return true;
@@ -14,10 +21,5 @@ public static class PlayerDisplayNameUtility
             || userName == "!!Missing Name!!"
             || userName == "Unknown"
             || userName == "Server";
-    }
-
-    public static FixedString32Bytes BuildJoinOrderName(int joinOrderOneBased)
-    {
-        return new FixedString32Bytes($"Player {joinOrderOneBased}");
     }
 }

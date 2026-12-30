@@ -134,11 +134,12 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 |----------|------------|
 | Host / join | `MainMenuView` / `MainMenuPresenter` → `SessionFlow` → Host/Client game managers |
 | Session browser | `LobbiesView` / `LobbiesPresenter` → `SessionFlow` |
-| Player spawn | `PlayerSpawnManager`; cars are built by `CarFactory`; respawn point choice in `SpawnSelection` (`Limekicker.Spawning` assembly) |
+| Player spawn | `PlayerSpawnManager` follows users joining and leaving on the server; `CarSpawner` gives each car its spawn point, player index, name and roster entry; cars are built by `CarFactory` |
+| Respawn | `CarRespawner`; point choice in `SpawnSelection` (`Limekicker.Spawning` assembly). `CarTeleporter` moves the car for both spawn and respawn |
 | Cars in the scene | `PlayerTracker`, one per game scene, filled when a car spawns on any peer; injected into scoring, spawning, collectibles and the scoreboard |
 | Movement check | `ServerMovementGuard`; rules in `MovementRules` and `MovementViolationLog` (`Limekicker.MovementAuthority` assembly) |
 | Round start/end | `MatchFlow` runs the phases on the server and ends the round in one place, when server time reaches the replicated deadline; `GameManager` holds the replicated phase and timing and enters the matching `GameStates/*` on every peer |
-| Participants and readiness | `ParticipantRoster` (`Limekicker.MatchRoster` assembly), one per game scene; `PlayerSpawnManager` registers cars and owners report ready through `GameManager` |
+| Participants and readiness | `ParticipantRoster` (`Limekicker.MatchRoster` assembly), one per game scene; `CarSpawner` registers cars and owners report ready through `GameManager` |
 | Countdown and round clock | `MatchTimer`, derived from server time on every peer; read by the countdown and time views and the countdown sounds |
 | Pause | `MatchPauseController` via `IGameManager.TogglePause` |
 | Damage | `ServerPhysicsCollisionHandler` applies results; rules in `CollisionDamageCalculator`, owner report checks in `CollisionReportRules`, repeat suppression in `CollisionDeduplicator` (`Limekicker.DamageDecision` assembly) |
@@ -150,7 +151,7 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 
 ## Car creation
 
-`GameLifetimeScope` holds the player and bot prefabs, and `CarFactory` creates every car through that scope's container. The server calls it directly from `PlayerSpawnManager`. On clients, Netcode calls the prefab handlers the factory registers when PlayScene loads. Car components therefore receive input, audio, match state and effect pools before they awake, on every peer. The handlers are removed with the scene.
+`GameLifetimeScope` holds the player and bot prefabs, and `CarFactory` creates every car through that scope's container. The server calls it directly from `CarSpawner`. On clients, Netcode calls the prefab handlers the factory registers when PlayScene loads. Car components therefore receive input, audio, match state and effect pools before they awake, on every peer. The handlers are removed with the scene.
 
 ## Prefabs (high level)
 
