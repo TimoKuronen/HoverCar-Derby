@@ -3854,7 +3854,7 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2510350370778634378, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
+    - target: {fileID: 6120438817265093471, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
       propertyPath: explosiveForceMultiplier
       value: 5
       objectReference: {fileID: 0}

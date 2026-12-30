@@ -142,7 +142,8 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Participants and readiness | `ParticipantRoster` (`Limekicker.MatchRoster` assembly), one per game scene; `CarSpawner` registers cars and owners report ready through `GameManager` |
 | Countdown and round clock | `MatchTimer`, derived from server time on every peer; read by the countdown and time views and the countdown sounds |
 | Pause | `MatchPauseController` via `IGameManager.TogglePause` |
-| Damage | `ServerPhysicsCollisionHandler` applies results; rules in `CollisionDamageCalculator`, owner report checks in `CollisionReportRules`, repeat suppression in `CollisionDeduplicator` (`Limekicker.DamageDecision` assembly) |
+| Car collisions | `ServerPhysicsCollisionHandler` detects contacts, takes owner reports and resolves each hit once; `CollisionReportValidator` checks reports, `CollisionDamageApplier` deals damage and `CollisionForceApplier` pushes the cars apart |
+| Damage rules | `CollisionDamageCalculator`, owner report checks in `CollisionReportRules`, repeat suppression in `CollisionDeduplicator` (`Limekicker.DamageDecision` assembly) |
 | Score | `ScoreManager` + `DamageDealtEvent`; points held in the replicated `PlayerController.Score`, points and ranking rules in `ScoreRules` (`Limekicker.DamageDecision` assembly); no points are awarded once the round is completed |
 | PlayScene menus | `GameUiPresenterBootstrap`, pause / round-results presenters |
 | Session leave / rematch | `SessionFlow.LeaveAsync` / `MatchRestarter` |

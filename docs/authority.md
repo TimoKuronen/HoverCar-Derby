@@ -8,7 +8,7 @@ Authority assigns each piece of state to either the **server** (referee) or the 
 |---------|-----------|-------|
 | Movement / transform | Owning client, bounded by the server | `HoverCarMover` + `ClientNetworkTransform`; `ServerMovementGuard` checks speed and position |
 | Bot movement | None | Bots are stationary targets; their input service returns no steering, gas or brake |
-| Collisions / damage | Server, from its own contact or an owner report | `ServerPhysicsCollisionHandler`; health via NetworkVariable |
+| Collisions / damage | Server, from its own contact or an owner report | `ServerPhysicsCollisionHandler` resolves the hit, `CollisionDamageApplier` and `CollisionForceApplier` carry it out; health via NetworkVariable |
 | Score | Server | `ScoreManager` awards points from `DamageDealtEvent` / collectibles into the car's replicated `PlayerController.Score` until the round is completed |
 | Join approval | Server | `NetworkServer.ApprovalCheck` applies `JoinApproval`: a client needs a well-formed payload and an auth id no connected player holds. The auth id is the one the client declares |
 | Match phases / timer | Server | `GameManager` NetworkVariables, written by `MatchFlow`: it runs the phases up to play and ends the round at the replicated deadline |
@@ -74,6 +74,9 @@ The server picks the spawn point farthest from the other cars, repairs the car a
 - `Scripts/Player/ServerMovementGuard.cs`
 - `Scripts/Player/Authority/MovementRules.cs`
 - `Scripts/DamageSystem/ServerPhysicsCollisionHandler.cs`
+- `Scripts/DamageSystem/CollisionReportValidator.cs`
+- `Scripts/DamageSystem/CollisionDamageApplier.cs`
+- `Scripts/DamageSystem/CollisionForceApplier.cs`
 - `Scripts/DamageSystem/Decision/CollisionDamageCalculator.cs`
 - `Scripts/DamageSystem/Decision/CollisionReportRules.cs`
 - `Scripts/DamageSystem/CarDamageManager.cs`
