@@ -6,7 +6,6 @@ using VContainer;
 /// <summary>
 /// Networked damage and fire particle effects driven by car health state.
 /// </summary>
-[RequireComponent(typeof(NetworkObject))]
 public class CarVFX : NetworkBehaviour
 {
     [Header("Damage Effects")]

@@ -1,12 +1,16 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
+using VContainer;
 
 /// <summary>
-/// Server-authoritative car health, damage application, and destruction events.
+/// Server-authoritative car health, damage application, and destruction events. Shows the damage numbers
+/// of this car on every peer.
 /// </summary>
 public class CarDamageManager : NetworkBehaviour
 {
+    [SerializeField] private CarManager carManager;
+
     private NetworkVariable<float> currentCarHealth = new NetworkVariable<float>(
         100f,
         NetworkVariableReadPermission.Everyone,
@@ -14,15 +18,17 @@ public class CarDamageManager : NetworkBehaviour
     );
 
     private readonly float maxCarHealth = 100f;
-    private DamageNumberSync damageNumberSync;
-    private CarManager carManager;
+    private DamageNumberPool damageNumberPool;
+
+    [Inject]
+    public void Construct(DamageNumberPool damageNumberPool)
+    {
+        this.damageNumberPool = damageNumberPool;
+    }
 
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
-
-        damageNumberSync = GetComponent<DamageNumberSync>();
-        carManager = GetComponentInParent<CarManager>();
 
         if (IsServer && currentCarHealth.Value == 0)
         {
@@ -65,11 +71,10 @@ public class CarDamageManager : NetworkBehaviour
             return;
         }
 
-        if (carManager != null && carManager.CarData != null)
+        if (carManager.CarData != null)
             damage *= carManager.CarData.GetDamageTakenMultiplier();
 
         ulong attackerId = attackerNetworkObjectId ?? ulong.MaxValue;
-        ulong victimId = NetworkObjectId;
 
         float newHealth = Mathf.Max(0f, currentCarHealth.Value - damage);
         currentCarHealth.Value = newHealth;
@@ -77,7 +82,7 @@ public class CarDamageManager : NetworkBehaviour
         OnCarDamaged.Invoke(damagePosition);
         Debug.Log($"[CarDamageManager] Car took {damage} damage");
 
-        damageNumberSync.ShowDamageNumberRpc(damagePosition, damage, attackerId, victimId);
+        ShowDamageNumberClientRpc(damagePosition, damage, attackerId);
 
         if (attackerId != ulong.MaxValue && damage > 0)
         {
@@ -98,6 +103,12 @@ public class CarDamageManager : NetworkBehaviour
         }
 
         currentCarHealth.Value = Mathf.Min(currentCarHealth.Value + amount, maxCarHealth);
+    }
+
+    [ClientRpc]
+    private void ShowDamageNumberClientRpc(Vector3 worldPosition, float damageAmount, ulong attackerId)
+    {
+        damageNumberPool.ShowDamageNumber(worldPosition, damageAmount, attackerId, NetworkObjectId);
     }
 
     private void OnHealthChanged(float oldValue, float newValue)

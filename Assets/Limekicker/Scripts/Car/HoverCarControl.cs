@@ -9,6 +9,7 @@ public class HoverCarControl : MonoBehaviour
     // Ground rays start above each hover point, so a car resting on the ground still finds it.
     private const float RayStartOffset = 0.5f;
 
+    [SerializeField] private Rigidbody rig;
     [SerializeField] private GameObject[] hoverPoints;
 
     [SerializeField] private float hoverForce;
@@ -21,7 +22,6 @@ public class HoverCarControl : MonoBehaviour
     [SerializeField] private float maxRaycastDistance = 10f;
 
     private int layerMask;
-    private Rigidbody rig;
     private bool isHovering = true;
 
     private readonly RaycastHit[] rayBuffer = new RaycastHit[8];
@@ -32,7 +32,6 @@ public class HoverCarControl : MonoBehaviour
 
     void Start()
     {
-        rig = GetComponent<Rigidbody>();
         layerMask = 1 << LayerMask.NameToLayer("Default");
         positionChangeThresholdSq = positionChangeThreshold * positionChangeThreshold;
         cachedDistances = new float?[hoverPoints.Length];

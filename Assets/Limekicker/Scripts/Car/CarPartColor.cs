@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Registers a mesh renderer with the car color painter by part type.
+/// Registers a mesh renderer by part type with the color painter above it in the hierarchy.
 /// </summary>
 public class CarPartColor : MonoBehaviour
 {
@@ -9,6 +9,6 @@ public class CarPartColor : MonoBehaviour
 
     private void Awake()
     {
-        transform.root.GetComponent<CarColorPainter>().AddCarPart(partColorType, GetComponent<MeshRenderer>());
+        GetComponentInParent<CarColorPainter>().AddCarPart(partColorType, GetComponent<MeshRenderer>());
     }
 }

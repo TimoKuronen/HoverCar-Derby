@@ -8,15 +8,9 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class CollisionForceApplier : NetworkBehaviour
 {
+    [SerializeField] private Rigidbody rb;
     [SerializeField] private float explosiveForceMultiplier = 1f;
     [SerializeField] private float upwardModifier = 0.5f;
-
-    private Rigidbody rb;
-
-    private void Awake()
-    {
-        rb = GetComponent<Rigidbody>();
-    }
 
     /// <summary>
     /// The other car takes the full force along the direction and this car half of it in reverse. On the

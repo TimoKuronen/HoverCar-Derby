@@ -1,3 +1,4 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -10,14 +11,17 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
 {
     private static readonly CollisionDeduplicator recentCollisions = new CollisionDeduplicator();
 
+    [Header("References")]
+    [SerializeField] private Rigidbody rb;
+    [SerializeField] private PlayerController playerController;
+    [SerializeField] private CollisionForceApplier forces;
+
+    [Header("Rules")]
     [SerializeField] private float minImpactForce = 5f;
     [SerializeField] private float collisionCooldown = 0.5f;
     [SerializeField] private CollisionDamageApplier damage = new CollisionDamageApplier();
     [SerializeField] private CollisionReportValidator reportChecks = new CollisionReportValidator();
 
-    private Rigidbody rb;
-    private PlayerController playerController;
-    private CollisionForceApplier forces;
     private float lastCollisionTime;
 
     /// <summary>
@@ -26,12 +30,11 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
     /// </summary>
     public float PreStepSpeed { get; private set; }
 
-    private void Awake()
-    {
-        rb = GetComponent<Rigidbody>();
-        playerController = GetComponent<PlayerController>();
-        forces = GetComponent<CollisionForceApplier>();
-    }
+    /// <summary>
+    /// Raised on every peer for each contact with anything, before the car-to-car rules. Unity reports
+    /// contacts only to the Rigidbody's object, so parts on child objects listen here.
+    /// </summary>
+    public event Action<Collision> OnContact;
 
     private void FixedUpdate()
     {
@@ -40,6 +43,8 @@ public class ServerPhysicsCollisionHandler : NetworkBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
+        OnContact?.Invoke(collision);
+
         if (Time.time - lastCollisionTime < collisionCooldown)
             return;
 

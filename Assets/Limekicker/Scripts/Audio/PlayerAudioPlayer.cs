@@ -5,7 +5,6 @@ using VContainer;
 /// <summary>
 /// Plays collision and collectible sounds for the local player car.
 /// </summary>
-[RequireComponent(typeof(Rigidbody), typeof(PlayerController))]
 public class PlayerAudioPlayer : NetworkBehaviour
 {
     [Header("Collision Audio Cues")]
@@ -22,12 +21,11 @@ public class PlayerAudioPlayer : NetworkBehaviour
     [SerializeField] private float heavyCollisionThreshold = 15f;
     [SerializeField] private float collisionCooldown = 0.2f;
 
-    [Header("Audio Source")]
+    [Header("References")]
     [SerializeField] private AudioSource audioSource;
+    [SerializeField] private ServerPhysicsCollisionHandler collisionHandler;
 
     private IAudioService audioService;
-    private Rigidbody rb;
-    private PlayerController playerController;
     private EventBinding<CollectibleCollectedEvent> collectibleEventBinding;
     private float lastCollisionSoundTime;
 
@@ -35,19 +33,6 @@ public class PlayerAudioPlayer : NetworkBehaviour
     public void Construct(IAudioService audioService)
     {
         this.audioService = audioService;
-    }
-
-    private void Awake()
-    {
-        rb = GetComponent<Rigidbody>();
-        playerController = GetComponent<PlayerController>();
-
-        if (audioSource == null)
-        {
-            audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.playOnAwake = false;
-            audioSource.spatialBlend = 1f;
-        }
     }
 
     public override void OnNetworkSpawn()
@@ -58,6 +43,7 @@ public class PlayerAudioPlayer : NetworkBehaviour
         {
             collectibleEventBinding = new EventBinding<CollectibleCollectedEvent>(OnCollectibleCollected);
             EventBus<CollectibleCollectedEvent>.Register(collectibleEventBinding);
+            collisionHandler.OnContact += HandleContact;
         }
     }
 
@@ -68,14 +54,13 @@ public class PlayerAudioPlayer : NetworkBehaviour
             EventBus<CollectibleCollectedEvent>.Unregister(collectibleEventBinding);
         }
 
+        collisionHandler.OnContact -= HandleContact;
+
         base.OnNetworkDespawn();
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void HandleContact(Collision collision)
     {
-        if (!IsLocalPlayer)
-            return;
-
         if (Time.time - lastCollisionSoundTime < collisionCooldown)
             return;
 
@@ -105,7 +90,7 @@ public class PlayerAudioPlayer : NetworkBehaviour
     {
         AudioCue cueToPlay = GetCollisionCue(intensity);
         
-        if (cueToPlay != null && audioSource != null)
+        if (cueToPlay != null)
         {
             audioService.Play(cueToPlay, audioSource);
         }
@@ -127,7 +112,7 @@ public class PlayerAudioPlayer : NetworkBehaviour
         if (collectibleEvent.CollectorNetworkObjectId != NetworkObjectId)
             return;
 
-        if (collectibleCollectedCue != null && audioSource != null)
+        if (collectibleCollectedCue != null)
         {
             audioService.Play(collectibleCollectedCue, audioSource);
         }

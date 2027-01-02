@@ -9,28 +9,24 @@ public class CarManager : NetworkBehaviour
 {
     [field: SerializeField] public CarData CarData { get; private set; }
 
-    public CarDamageManager DamageManager { get; private set; }
+    [Header("References")]
+    [SerializeField] private PlayerController playerController;
+    [SerializeField] private HoverCarControl hoverCarControl;
+    [SerializeField] private CarVFX carVFX;
 
-    private HoverCarControl hoverCarControl;
-    private CarVFX carVFX;
+    public CarDamageManager DamageManager => playerController.DamageManager;
+
     private EventBinding<CollectibleCollectedEvent> collectibleCollectedEvent;
 
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
 
-        PlayerController playerController = GetComponent<PlayerController>();
-        hoverCarControl = GetComponentInChildren<HoverCarControl>();
-        DamageManager = playerController.DamageManager;
-
         DamageManager.Initialize(playerController);
         DamageManager.OnCarDestroyed += HandleCarDestroyed;
         DamageManager.OnCarRestored += HandleCarRestored;
 
-        if (TryGetComponent<CarVFX>(out carVFX))
-        {
-            carVFX.Initialize(DamageManager);
-        }
+        carVFX.Initialize(DamageManager);
 
         if (IsServer)
         {
@@ -70,15 +66,8 @@ public class CarManager : NetworkBehaviour
 
     private void HandleCarDestroyed()
     {
-        if (hoverCarControl != null)
-        {
-            hoverCarControl.ToggleHovering(false);
-        }
-
-        if (carVFX != null)
-        {
-            carVFX.EnableFireEffect();
-        }
+        hoverCarControl.ToggleHovering(false);
+        carVFX.EnableFireEffect();
     }
 
     /// <summary>
@@ -86,9 +75,6 @@ public class CarManager : NetworkBehaviour
     /// </summary>
     private void HandleCarRestored()
     {
-        if (hoverCarControl != null)
-        {
-            hoverCarControl.ToggleHovering(true);
-        }
+        hoverCarControl.ToggleHovering(true);
     }
 }

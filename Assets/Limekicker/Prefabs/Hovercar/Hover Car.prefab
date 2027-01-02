@@ -72,8 +72,6 @@ GameObject:
   m_Component:
   - component: {fileID: 400014}
   - component: {fileID: 5400000}
-  - component: {fileID: -6952180818947552022}
-  - component: {fileID: 6500000}
   - component: {fileID: 4287168291739882504}
   - component: {fileID: 8116103570074235570}
   - component: {fileID: 1519425467842652476}
@@ -81,8 +79,6 @@ GameObject:
   - component: {fileID: -8266341070008308358}
   - component: {fileID: -7979957801431921888}
   - component: {fileID: 2510350370778634378}
-  - component: {fileID: -1202630498088015474}
-  - component: {fileID: 8347291056482736194}
   - component: {fileID: 6120438817265093471}
   - component: {fileID: 3754920186641270839}
   - component: {fileID: 5081736429915562047}
@@ -111,6 +107,8 @@ Transform:
   - {fileID: 532518341304997806}
   - {fileID: 3554656096735484577}
   - {fileID: 407861892044995451}
+  - {fileID: 2650913847720615983}
+  - {fileID: 5318264407193358129}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &5400000
@@ -146,7 +144,7 @@ AudioSource:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100026}
+  m_GameObject: {fileID: 4176320958174036411}
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
@@ -242,7 +240,7 @@ BoxCollider:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100026}
+  m_GameObject: {fileID: 6893017254410928357}
   m_Material: {fileID: 13400000, guid: 79b1067785b283447b121aeb7fca9fad, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
@@ -333,6 +331,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b4d62c4386d46f4b9d6db8a6d3081c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  rig: {fileID: 5400000}
   hoverPoints:
   - {fileID: 100032}
   - {fileID: 100030}
@@ -353,6 +352,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CarData>k__BackingField: {fileID: 11400000, guid: 08421187555d2804ab715aa4a7f2b1c4, type: 2}
+  playerController: {fileID: -7979957801431921888}
+  hoverCarControl: {fileID: 11400000}
+  carVFX: {fileID: -1202630498088015474}
 --- !u!114 &-7979957801431921888
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -415,6 +417,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7555c197abeace499827c8e6969346f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  rb: {fileID: 5400000}
+  playerController: {fileID: -7979957801431921888}
+  forces: {fileID: 6120438817265093471}
   minImpactForce: 5
   collisionCooldown: 0.5
   damage:
@@ -441,6 +446,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b470a447269443a8cca04dfcafa868d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  rb: {fileID: 5400000}
   explosiveForceMultiplier: 500
   upwardModifier: 0.5
 --- !u!114 &3754920186641270839
@@ -493,7 +499,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100026}
+  m_GameObject: {fileID: 2578141831251250405}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 21cac445e6ff0454b9a64849ed972372, type: 3}
@@ -504,18 +510,6 @@ MonoBehaviour:
   fireVFX: {fileID: 0}
   normalDamageSmokeColor: {r: 0, g: 0, b: 0, a: 0}
   heavyDamageSmokeColor: {r: 0, g: 0, b: 0, a: 0}
---- !u!114 &8347291056482736194
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100026}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b785534796b81f5409ce954afcb78570, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &100030
 GameObject:
   m_ObjectHideFlags: 0
@@ -670,6 +664,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 407861892044995451}
+  - component: {fileID: -1202630498088015474}
   m_Layer: 3
   m_Name: Effects
   m_TagString: Untagged
@@ -1446,6 +1441,70 @@ Transform:
   - {fileID: 400030}
   - {fileID: 400010}
   - {fileID: 400008}
+  m_Father: {fileID: 400014}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4176320958174036411
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2650913847720615983}
+  - component: {fileID: -6952180818947552022}
+  m_Layer: 0
+  m_Name: Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2650913847720615983
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4176320958174036411}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 400014}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6893017254410928357
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5318264407193358129}
+  - component: {fileID: 6500000}
+  m_Layer: 0
+  m_Name: Colliders
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5318264407193358129
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6893017254410928357}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
   m_Father: {fileID: 400014}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &8147629215436493950
