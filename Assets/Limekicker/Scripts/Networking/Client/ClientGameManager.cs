@@ -11,26 +11,26 @@ using UnityEngine.SceneManagement;
 using VContainer;
 
 /// <summary>
-/// Client authentication, session join, and scene transition orchestration.
+/// Signs the player in and joins sessions. Leaving and disconnects belong to <see cref="SessionExit"/>.
 /// </summary>
 public class ClientGameManager : IDisposable
 {
-    private const string MenuSceneName = "MainMenu";
     private const string PlaySceneName = "PlayScene";
     private const int RelayConnectTimeoutMs = 15000;
 
-    private NetworkClient networkClient;
     private readonly GameSessionService sessionService;
     private readonly LocalPlayerProfile playerProfile;
+    private readonly SessionExit sessionExit;
 
     /// <summary>True once Unity Services are initialized and the player is signed in.</summary>
     public bool IsReady { get; private set; }
 
     [Inject]
-    public ClientGameManager(GameSessionService sessionService, LocalPlayerProfile playerProfile)
+    public ClientGameManager(GameSessionService sessionService, LocalPlayerProfile playerProfile, SessionExit sessionExit)
     {
         this.sessionService = sessionService;
         this.playerProfile = playerProfile;
+        this.sessionExit = sessionExit;
     }
 
     /// <summary>
@@ -53,15 +53,8 @@ public class ClientGameManager : IDisposable
         if (authenticatorState != AuthenticatorState.Authenticated)
             return false;
 
-        networkClient = new NetworkClient(NetworkManager.Singleton);
         IsReady = true;
         return true;
-    }
-
-    /// <summary>Loads MainMenu scene.</summary>
-    public void GoToMenu()
-    {
-        SceneManager.LoadScene(MenuSceneName);
     }
 
     /// <summary>Joins the session with the given code. Returns false when the join failed.</summary>
@@ -99,12 +92,7 @@ public class ClientGameManager : IDisposable
                 failureMessage,
                 $"[ClientGameManager] Failed to join session: {e.Message}");
 
-            if (nm.IsListening)
-            {
-                nm.Shutdown();
-            }
-
-            await sessionService.CloseAsync();
+            await sessionExit.StopAsync();
             return false;
         }
     }
@@ -142,8 +130,6 @@ public class ClientGameManager : IDisposable
 
         nm.OnClientConnectedCallback -= HandleClientConnected;
         nm.OnClientConnectedCallback += HandleClientConnected;
-        nm.OnClientDisconnectCallback -= HandleClientDisconnect;
-        nm.OnClientDisconnectCallback += HandleClientDisconnect;
 
         string payload = JsonUtility.ToJson(playerProfile.CreateUserData());
         nm.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(payload);
@@ -151,13 +137,13 @@ public class ClientGameManager : IDisposable
         return nm;
     }
 
-    private static async Task EnsureNetworkShutdownAsync(NetworkManager nm)
+    private async Task EnsureNetworkShutdownAsync(NetworkManager nm)
     {
         if (!nm.IsListening)
             return;
 
         Debug.LogWarning("[ClientGameManager] NetworkManager is already listening; shutting down before reconnect.");
-        nm.Shutdown();
+        await sessionExit.StopAsync();
 
         float timeoutAt = Time.realtimeSinceStartup + 3f;
         while (nm.IsListening && Time.realtimeSinceStartup < timeoutAt)
@@ -190,39 +176,17 @@ public class ClientGameManager : IDisposable
         }
     }
 
-    private async void HandleClientDisconnect(ulong clientId)
-    {
-        if (clientId != 0 && clientId != NetworkManager.Singleton.LocalClientId)
-            return;
-
-        string reason = NetworkManager.Singleton.DisconnectReason;
-        SessionNotifications.Warn(
-            string.IsNullOrEmpty(reason) ? "Disconnected from host." : $"Disconnected from host: {reason}",
-            $"[ClientGameManager] Disconnected from host. clientId={clientId}, localClientId={NetworkManager.Singleton.LocalClientId}, reason={reason}");
-
-        await sessionService.CloseAsync();
-    }
-
     private void HandleSceneEvent(SceneEvent sceneEvent)
     {
         if (sceneEvent.SceneEventType == SceneEventType.LoadComplete && sceneEvent.ClientId == NetworkManager.Singleton.LocalClientId)
             SessionNotifications.Info("Game loaded.");
     }
 
-    /// <summary>Disconnects and returns to the menu at once, then completes when the session is left.</summary>
-    public async Task DisconnectAsync()
-    {
-        networkClient.Disconnect();
-        await sessionService.CloseAsync();
-    }
-
     public void Dispose()
     {
         if (NetworkManager.Singleton != null)
         {
-            NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnect;
+            NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
         }
-
-        networkClient?.Dispose();
     }
 }

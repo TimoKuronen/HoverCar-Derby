@@ -48,7 +48,9 @@ public class HostGameManager : IDisposable
             SessionNotifications.Error(
                 "Could not create session.",
                 $"Failed to start host: {e.Message}");
-            NetworkServer.Dispose();
+
+            // A stop during the start has already cleaned it up.
+            NetworkServer?.Dispose();
             NetworkServer = null;
             return;
         }

@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 
@@ -10,11 +11,13 @@ public class ApplicationController : MonoBehaviour
     [SerializeField] private SignInView signInView;
 
     private ClientGameManager clientGameManager;
+    private SessionExit sessionExit;
 
     [Inject]
-    public void Construct(ClientGameManager clientGameManager)
+    public void Construct(ClientGameManager clientGameManager, SessionExit sessionExit)
     {
         this.clientGameManager = clientGameManager;
+        this.sessionExit = sessionExit;
     }
 
     private void Start()
@@ -40,9 +43,13 @@ public class ApplicationController : MonoBehaviour
         if (this == null)
             return;
 
-        if (signedIn)
-            clientGameManager.GoToMenu();
-        else
+        if (!signedIn)
+        {
             signInView.ShowFailure();
+            return;
+        }
+
+        sessionExit.Watch(NetworkManager.Singleton);
+        sessionExit.LoadMenu();
     }
 }
