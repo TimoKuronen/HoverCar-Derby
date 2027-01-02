@@ -1,24 +1,18 @@
-using Cinemachine;
-using System;
 using System.Collections;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using VContainer;
 
 /// <summary>
-/// Networked player identity with camera, score, and spawn lifecycle.
+/// Replicated identity of a car: name, index and score. Announces the car when it spawns, reports its owner
+/// as ready and takes the car off the roster when it despawns.
 /// </summary>
 public class PlayerController : NetworkBehaviour
 {
     [Header("References")]
-    [SerializeField] private CinemachineVirtualCamera playerCamera;
     [SerializeField] private CarColorPainter carColorPainter;
     [SerializeField] private CarDamageManager damageManager;
-    [SerializeField] private Rigidbody cachedRigidbody;
-
-    private EventBinding<GameStateChangeEvent> gameStateChangeEvent;
 
     public CarDamageManager DamageManager => damageManager;
     public bool IsBot { get; private set; }
@@ -38,7 +32,6 @@ public class PlayerController : NetworkBehaviour
     private IGameManager gameManager;
     private PlayerTracker playerTracker;
     private ParticipantRoster participantRoster;
-    private int pendingTeleports;
 
     [Inject]
     public void Construct(IGameManager gameManager, PlayerTracker playerTracker, ParticipantRoster participantRoster)
@@ -67,13 +60,9 @@ public class PlayerController : NetworkBehaviour
             OnPlayerIndexChanged(0, PlayerIndex.Value);
         }
 
-        gameStateChangeEvent = new EventBinding<GameStateChangeEvent>(HandleGameStateChange);
-        EventBus<GameStateChangeEvent>.Register(gameStateChangeEvent);
-
         if (IsOwner && !IsBot)
         {
             StartCoroutine(ReportReadyWhenInitialized());
-            StartCoroutine(SyncCameraAfterSpawn());
         }
 
         StartCoroutine(RaisePlayerSpawnedEventNextFrame());
@@ -96,8 +85,6 @@ public class PlayerController : NetworkBehaviour
         }
 
         playerTracker.RemovePlayer(NetworkObjectId);
-
-        EventBus<GameStateChangeEvent>.Unregister(gameStateChangeEvent);
     }
 
     /// <summary>
@@ -112,41 +99,6 @@ public class PlayerController : NetworkBehaviour
         }
 
         PlayerIndex.Value = playerIndex;
-    }
-
-    /// <summary>
-    /// Owner client teleports after spawn; required for client-authoritative NetworkTransform.
-    /// </summary>
-    [ClientRpc]
-    public void TeleportToSpawnPositionClientRpc(Vector3 position, Quaternion rotation)
-    {
-        if (!IsOwner)
-            return;
-
-        pendingTeleports++;
-        StartCoroutine(TeleportToPositionCoroutine(position, rotation));
-    }
-
-    /// <summary>
-    /// True on the owner while a server-ordered teleport has not been applied yet.
-    /// </summary>
-    public bool IsTeleportPending => pendingTeleports > 0;
-
-    private void Update()
-    {
-        if (!IsServer || !IsBot)
-            return;
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if (Keyboard.current != null && Keyboard.current.uKey.wasPressedThisFrame)
-        {
-            EventBus<DamageDealtEvent>.Raise(new DamageDealtEvent
-            {
-                AttackerId = NetworkObjectId,
-                DamageAmount = 10f
-            });
-        }
-#endif
     }
 
     private IEnumerator RaisePlayerSpawnedEventNextFrame()
@@ -171,76 +123,6 @@ public class PlayerController : NetworkBehaviour
             yield break;
 
         gameManager.ReportPlayerReadyServerRpc(NetworkObjectId);
-    }
-
-    private void HandleGameStateChange(GameStateChangeEvent @event)
-    {
-        if (@event.NewState is CountdownState)
-            SetPlayerCamera();
-    }
-
-    private IEnumerator SyncCameraAfterSpawn()
-    {
-        yield return null;
-
-        if (!IsOwner || IsBot)
-            yield break;
-
-        if (gameManager.CurrentMatchPhase is RaceContext.MatchPhase.Countdown
-            or RaceContext.MatchPhase.Playing
-            or RaceContext.MatchPhase.Completed)
-        {
-            SetPlayerCamera();
-        }
-    }
-
-    private void SetPlayerCamera()
-    {
-        if (IsOwner)
-        {
-            if (playerCamera != null)
-            {
-                playerCamera.Priority = CameraPriorities.PlayerCar;
-                playerCamera.enabled = true;
-            }
-        }
-        else if (playerCamera != null)
-        {
-            playerCamera.Priority = CameraPriorities.Inactive;
-            playerCamera.enabled = false;
-        }
-    }
-
-    private IEnumerator TeleportToPositionCoroutine(Vector3 position, Quaternion rotation)
-    {
-        yield return new WaitForSeconds(0.05f);
-
-        pendingTeleports--;
-
-        if (!IsOwner)
-            yield break;
-
-        if (cachedRigidbody != null)
-        {
-            cachedRigidbody.linearVelocity = Vector3.zero;
-            cachedRigidbody.angularVelocity = Vector3.zero;
-            cachedRigidbody.isKinematic = true;
-            cachedRigidbody.position = position;
-            cachedRigidbody.rotation = rotation;
-        }
-
-        transform.SetPositionAndRotation(position, rotation);
-
-        if (TryGetComponent<Unity.Netcode.Components.NetworkTransform>(out var networkTransform))
-        {
-            networkTransform.Teleport(position, rotation, Vector3.one);
-        }
-
-        if (cachedRigidbody != null)
-        {
-            cachedRigidbody.isKinematic = false;
-            Physics.SyncTransforms();
-        }
     }
 
     private void OnPlayerIndexChanged(int oldIndex, int newIndex)

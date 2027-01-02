@@ -21,17 +21,16 @@ public class CarRespawner : IStartable, IDisposable
 
     public void Start()
     {
-        CarManager.OnCarRespawned += HandleCarRespawn;
+        CarRespawnSequence.OnSpawnPointNeeded += HandleCarRespawn;
     }
 
     public void Dispose()
     {
-        CarManager.OnCarRespawned -= HandleCarRespawn;
+        CarRespawnSequence.OnSpawnPointNeeded -= HandleCarRespawn;
     }
 
-    private void HandleCarRespawn(CarManager car, Action onTeleportComplete)
+    private void HandleCarRespawn(NetworkObject respawning, Action onTeleportComplete)
     {
-        NetworkObject respawning = car.PlayerController.NetworkObject;
         var otherPositions = playerTracker.GetAllPlayers()
             .Where(player => player != null && player != respawning)
             .Select(player => player.transform.position)

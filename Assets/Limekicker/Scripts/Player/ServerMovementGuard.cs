@@ -31,7 +31,7 @@ public class ServerMovementGuard : NetworkBehaviour
     [SerializeField] private float violationWindowSeconds = 30f;
 
     private HoverCarMover mover;
-    private PlayerController playerController;
+    private CarTeleportReceiver teleportReceiver;
     private MovementViolationLog violationLog;
 
     private bool hasBaseline;
@@ -48,11 +48,11 @@ public class ServerMovementGuard : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         mover = GetComponent<HoverCarMover>();
-        playerController = GetComponent<PlayerController>();
+        teleportReceiver = GetComponent<CarTeleportReceiver>();
 
         // The server owns the host's car and every bot.
         bool isServerCar = IsOwner;
-        if (!IsServer || isServerCar || mover == null || playerController == null)
+        if (!IsServer || isServerCar || mover == null || teleportReceiver == null)
         {
             enabled = false;
             return;
@@ -153,7 +153,7 @@ public class ServerMovementGuard : NetworkBehaviour
 
         ExpectTeleport(baselinePosition);
         snapBackGraceUntil = now + SnapBackGraceSeconds;
-        playerController.TeleportToSpawnPositionClientRpc(baselinePosition, baselineRotation);
+        teleportReceiver.TeleportClientRpc(baselinePosition, baselineRotation);
     }
 
     private MovementLimits BuildLimits()

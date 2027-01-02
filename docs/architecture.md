@@ -39,7 +39,7 @@ Assets/Limekicker/
 │   │   └── Lobby/          Session browser view and rows
 │   ├── Audio/              Cues, AudioService
 │   ├── Cameras/            Cinemachine, dolly intros
-│   ├── Debug/              Dev toggles, round timing shortcuts, multi-instance join code hand-off
+│   ├── Debug/              Dev toggles, round timing and car shortcuts, multi-instance join code hand-off
 │   └── Editor/             Custom inspectors and drawers
 ├── Scriptables/            Map data, car data, audio cues
 └── Tests/                  Edit-mode tests
@@ -135,7 +135,9 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Host / join | `MainMenuView` / `MainMenuPresenter` → `SessionFlow` → Host/Client game managers |
 | Session browser | `LobbiesView` / `LobbiesPresenter` → `SessionFlow` |
 | Player spawn | `PlayerSpawnManager` follows users joining and leaving on the server; `CarSpawner` gives each car its spawn point, player index, name and roster entry; cars are built by `CarFactory` |
-| Respawn | `CarRespawner`; point choice in `SpawnSelection` (`Limekicker.Spawning` assembly). `CarTeleporter` moves the car for both spawn and respawn |
+| Respawn | `CarRespawnSequence` on the car runs the steps; `CarRespawner` finds the spawn point with `SpawnSelection` (`Limekicker.Spawning` assembly) |
+| Car teleport | `CarTeleporter` orders it on the server for spawn and respawn; `CarTeleportReceiver` carries it out on the owning client |
+| Car identity | `PlayerController`: replicated name, index and score. `CarManager` holds the car's stats and connects its health to hovering, effects and pickups |
 | Cars in the scene | `PlayerTracker`, one per game scene, filled when a car spawns on any peer; injected into scoring, spawning, collectibles and the scoreboard |
 | Movement check | `ServerMovementGuard`; rules in `MovementRules` and `MovementViolationLog` (`Limekicker.MovementAuthority` assembly) |
 | Round start/end | `MatchFlow` runs the phases on the server and ends the round in one place, when server time reaches the replicated deadline; `GameManager` holds the replicated phase and timing and enters the matching `GameStates/*` on every peer |

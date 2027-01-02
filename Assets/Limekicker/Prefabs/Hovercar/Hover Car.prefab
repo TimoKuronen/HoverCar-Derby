@@ -84,6 +84,9 @@ GameObject:
   - component: {fileID: -1202630498088015474}
   - component: {fileID: 8347291056482736194}
   - component: {fileID: 6120438817265093471}
+  - component: {fileID: 3754920186641270839}
+  - component: {fileID: 5081736429915562047}
+  - component: {fileID: 7249105836274413598}
   m_Layer: 3
   m_Name: Hover Car
   m_TagString: Vehicle
@@ -362,9 +365,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2469b9251279e1f4b9bf43c25546059a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerCamera: {fileID: 0}
   carColorPainter: {fileID: 0}
-  cameraPriority: 10
   PlayerName:
     m_InternalValue:
       utf8LengthInBytes: 6
@@ -442,6 +443,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   explosiveForceMultiplier: 500
   upwardModifier: 0.5
+--- !u!114 &3754920186641270839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 337551c84b6447efb04a6483ed77e47a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  carRigidbody: {fileID: 5400000}
+--- !u!114 &5081736429915562047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 705eec89d4804d06b7b81133305d86ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hopHeight: 1
+  hopDuration: 0.5
+  playerController: {fileID: -7979957801431921888}
+  teleportReceiver: {fileID: 3754920186641270839}
+  carVFX: {fileID: -1202630498088015474}
+  carRigidbody: {fileID: 5400000}
+--- !u!114 &7249105836274413598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ae4688e24fa4e8287b961ccdb2b5e99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerController: {fileID: -7979957801431921888}
 --- !u!114 &-1202630498088015474
 MonoBehaviour:
   m_ObjectHideFlags: 0

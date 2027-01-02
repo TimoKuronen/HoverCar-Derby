@@ -5,7 +5,6 @@
 public static class CameraPriorities
 {
     public const int Inactive = 0;
-    public const int PlayerCar = 10;
     public const int IntroDolly = 15;
     public const int RaceChase = 20;
     public const int VictoryDolly = 25;

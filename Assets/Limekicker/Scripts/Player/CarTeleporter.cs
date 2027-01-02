@@ -43,7 +43,7 @@ public class CarTeleporter
                 movementGuard.ExpectTeleport(spawnData.Position);
             }
 
-            controller.TeleportToSpawnPositionClientRpc(spawnData.Position, spawnData.Rotation);
+            car.GetComponent<CarTeleportReceiver>().TeleportClientRpc(spawnData.Position, spawnData.Rotation);
         }
         else if (car.TryGetComponent<NetworkTransform>(out var networkTransform))
         {

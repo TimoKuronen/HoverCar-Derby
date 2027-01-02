@@ -56,7 +56,7 @@ Health and score are written only by the server.
 1. The server samples the replicated transform every quarter second and compares it with the last accepted position.
 2. Horizontal speed above the car's cap (`HoverCarMover.SpeedCap`, scaled by a tolerance for collision impulses and network smoothing) is rejected. Vertical speed is not limited.
 3. A position outside the play volume is rejected. The volume is the `MapData` rectangle plus a horizontal margin, with a vertical band around the map's ground heights.
-4. A rejected sample sends the owner back to the last accepted position through the same owner-side teleport used for spawning (`PlayerController.TeleportToSpawnPositionClientRpc`), and the check pauses briefly while the snap-back arrives.
+4. A rejected sample sends the owner back to the last accepted position through the same owner-side teleport used for spawning (`CarTeleportReceiver.TeleportClientRpc`), and the check pauses briefly while the snap-back arrives.
 5. Repeated rejections inside a time window disconnect the client, which covers a client that ignores the snap-back.
 6. Spawn and respawn teleports are announced to the guard (`ExpectTeleport`), so the owner's jump to the spawn point is accepted when it arrives near the announced target.
 
@@ -64,7 +64,7 @@ The speed, bounds and window rules are plain C# in the `Limekicker.MovementAutho
 
 ## Respawn
 
-The server picks the spawn point farthest from the other cars, repairs the car and tells the owner to finish the respawn: the owner snaps its camera and performs the hop, because it holds authority over the transform.
+`CarRespawnSequence` runs on the server when a car is destroyed. The server picks the spawn point farthest from the other cars, repairs the car and tells the owner to finish the respawn: the owner snaps its camera and performs the hop, because it holds authority over the transform.
 
 ## Key files
 
@@ -72,6 +72,8 @@ The server picks the spawn point farthest from the other cars, repairs the car a
 - `Scripts/Player/HoverCarMover.cs`
 - `Scripts/Player/BotPlayerController.cs`
 - `Scripts/Player/ServerMovementGuard.cs`
+- `Scripts/Player/CarTeleportReceiver.cs`
+- `Scripts/Car/CarRespawnSequence.cs`
 - `Scripts/Player/Authority/MovementRules.cs`
 - `Scripts/DamageSystem/ServerPhysicsCollisionHandler.cs`
 - `Scripts/DamageSystem/CollisionReportValidator.cs`
