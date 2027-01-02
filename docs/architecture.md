@@ -164,8 +164,9 @@ The car root holds simulation and networking. Children hold presentation (`Effec
 
 | Prefab | Purpose |
 |--------|---------|
-| `Hover Car_Player Variant` | Networked player car |
-| `Hover Car_Bot Variant` | Server-owned bot car, a variant of the player car |
+| `Hovercar/Hover Car` | Base car with everything player cars and bots share |
+| `Hover Car_Player Variant` | Networked player car: adds `ServerMovementGuard` and a follow camera |
+| `Hover Car_Bot Variant` | Server-owned bot car: adds `BotPlayerController` |
 | `GameManager` | Match flow (NetworkBehaviour) |
 | `GameUiCanvas` | HUD, pause/settings/results, scoreboard; `GameplayHudPresenter` toggles driving HUD by match state |
 | `Prefabs/UI/RuntimeConsolePanel` | Error/exception log UI |

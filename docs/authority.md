@@ -29,7 +29,7 @@ Derby scoring needs trust. Driving needs responsiveness.
 
 Gameplay identifies a car by its `NetworkObjectId`: damage attackers and victims, collision pairs, score, readiness, HUD rows and results. Client ids identify connections only, in join approval, ownership checks and disconnects. The local player's car is the object Netcode registers as the local player object.
 
-A bot is a separate network prefab, a variant of the player car with `BotPlayerController` on it, so every peer recognizes it. The server owns bots, and they are not player objects.
+A bot is a separate network prefab, a variant of the same base car as the player car, with `BotPlayerController` on it, so every peer recognizes it. The server owns bots, and they are not player objects.
 
 ## Server path (damage)
 
@@ -51,7 +51,7 @@ Health and score are written only by the server.
 
 ## Server movement check
 
-`ServerMovementGuard` runs on the server for every client-owned car. Bots and the host's own car are exempt.
+`ServerMovementGuard` runs on the server for every client-owned car. The host's own car is exempt, and bots do not carry the component.
 
 1. The server samples the replicated transform every quarter second and compares it with the last accepted position.
 2. Horizontal speed above the car's cap (`HoverCarMover.SpeedCap`, scaled by a tolerance for collision impulses and network smoothing) is rejected. Vertical speed is not limited.

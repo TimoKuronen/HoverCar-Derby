@@ -2279,8 +2279,8 @@ MonoBehaviour:
   - {fileID: 463228318}
   - {fileID: 1845747795}
   carPrefabs:
-    <Player>k__BackingField: {fileID: -7706482411645960339, guid: b31427531b7741845bf2a99e6741dd52, type: 3}
-    <Bot>k__BackingField: {fileID: 6292001505837686503, guid: 390a578d6238a4d43ab27dbf043e1ee1, type: 3}
+    <Player>k__BackingField: {fileID: 1524469015127982569, guid: b31427531b7741845bf2a99e6741dd52, type: 3}
+    <Bot>k__BackingField: {fileID: 6301870023148134499, guid: 390a578d6238a4d43ab27dbf043e1ee1, type: 3}
 --- !u!4 &639131644
 Transform:
   m_ObjectHideFlags: 0
