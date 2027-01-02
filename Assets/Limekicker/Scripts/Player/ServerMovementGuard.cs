@@ -14,6 +14,9 @@ public class ServerMovementGuard : NetworkBehaviour
     private const float TeleportExpectationSeconds = 3f;
     private const float SnapBackGraceSeconds = 1f;
 
+    [Header("References")]
+    [SerializeField] private HoverCarMover mover;
+    [SerializeField] private CarTeleportReceiver teleportReceiver;
     [SerializeField] private MapData mapData;
 
     [Header("Speed")]
@@ -30,8 +33,6 @@ public class ServerMovementGuard : NetworkBehaviour
     [SerializeField] private int violationsBeforeKick = 5;
     [SerializeField] private float violationWindowSeconds = 30f;
 
-    private HoverCarMover mover;
-    private CarTeleportReceiver teleportReceiver;
     private MovementViolationLog violationLog;
 
     private bool hasBaseline;
@@ -47,12 +48,9 @@ public class ServerMovementGuard : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        mover = GetComponent<HoverCarMover>();
-        teleportReceiver = GetComponent<CarTeleportReceiver>();
-
         // The server owns the host's car and every bot.
         bool isServerCar = IsOwner;
-        if (!IsServer || isServerCar || mover == null || teleportReceiver == null)
+        if (!IsServer || isServerCar)
         {
             enabled = false;
             return;

@@ -424,8 +424,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2951050304976119852}
+  - component: {fileID: 6176741447133205457}
   m_Layer: 3
-  m_Name: CarVariations
+  m_Name: Visuals
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -939,7 +940,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3339160355484225391}
+  m_Father: {fileID: 7465087930742037200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &2819406551318486331
 CapsuleCollider:
@@ -3938,7 +3939,7 @@ PrefabInstance:
     - {fileID: 8171062744423987147, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
     - {fileID: 2346089136248644561, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 400014, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 5318264407193358129, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3094839790667579267}
     - targetCorrespondingSourceObject: {fileID: 400014, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
@@ -3974,11 +3975,8 @@ PrefabInstance:
       addedObject: {fileID: -4096777372617006432}
     - targetCorrespondingSourceObject: {fileID: 100026, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6176741447133205457}
-    - targetCorrespondingSourceObject: {fileID: 100026, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
-      insertIndex: -1
       addedObject: {fileID: -7027664488542570481}
-    - targetCorrespondingSourceObject: {fileID: 100026, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 4176320958174036411, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9033144295017632987}
     - targetCorrespondingSourceObject: {fileID: 100026, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
@@ -4009,6 +4007,38 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 407861892044995451, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
   m_PrefabInstance: {fileID: 3339160355484095969}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1703013142512653402 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4176320958174036411, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
+  m_PrefabInstance: {fileID: 3339160355484095969}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7465087930742037200 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5318264407193358129, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
+  m_PrefabInstance: {fileID: 3339160355484095969}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &901171800941366635 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2510350370778634378, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
+  m_PrefabInstance: {fileID: 3339160355484095969}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3339160355484193627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7555c197abeace499827c8e6969346f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1894674748546227670 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3754920186641270839, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
+  m_PrefabInstance: {fileID: 3339160355484095969}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3339160355484193627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 337551c84b6447efb04a6483ed77e47a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3339160355484193627 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 100026, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
@@ -4108,7 +4138,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3339160355484193627}
+  m_GameObject: {fileID: 1301637398003091983}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f5dfcc69895e8d4ea550b889e856499, type: 3}
@@ -4138,13 +4168,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
+  carManager: {fileID: 2530770372775442587}
 --- !u!114 &9033144295017632987
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3339160355484193627}
+  m_GameObject: {fileID: 1703013142512653402}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: afc59f26d2690df40bdade3f3ce12e34, type: 3}
@@ -4160,6 +4191,7 @@ MonoBehaviour:
   heavyCollisionThreshold: 18
   collisionCooldown: 0.2
   audioSource: {fileID: 3590478069542590731}
+  collisionHandler: {fileID: 901171800941366635}
 --- !u!114 &910860337182318531
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4173,6 +4205,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ServerMovementGuard
   ShowTopMostFoldoutHeaderGroup: 1
+  mover: {fileID: -4096777372617006432}
+  teleportReceiver: {fileID: 1894674748546227670}
   mapData: {fileID: 11400000, guid: a8a973c903c4440eb764d16fbc41cb92, type: 2}
   sampleIntervalSeconds: 0.25
   speedTolerance: 1.5

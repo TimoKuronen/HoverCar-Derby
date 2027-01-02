@@ -145,6 +145,8 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 | Countdown and round clock | `MatchTimer`, derived from server time on every peer; read by the countdown and time views and the countdown sounds |
 | Pause | `MatchPauseController` via `IGameManager.TogglePause` |
 | Car collisions | `ServerPhysicsCollisionHandler` detects contacts, takes owner reports and resolves each hit once; `CollisionReportValidator` checks reports, `CollisionDamageApplier` deals damage and `CollisionForceApplier` pushes the cars apart |
+| Car health and damage numbers | `CarDamageManager`: replicated health, endurance and the damage number call to every peer |
+| Car presentation | `CarVFX`, `CarColorPainter` and `PlayerAudioPlayer`, each on a child of the car; `PlayerAudioPlayer` hears contacts through `ServerPhysicsCollisionHandler.OnContact` |
 | Damage rules | `CollisionDamageCalculator`, owner report checks in `CollisionReportRules`, repeat suppression in `CollisionDeduplicator` (`Limekicker.DamageDecision` assembly) |
 | Score | `ScoreManager` + `DamageDealtEvent`; points held in the replicated `PlayerController.Score`, points and ranking rules in `ScoreRules` (`Limekicker.DamageDecision` assembly); no points are awarded once the round is completed |
 | PlayScene menus | `GameUiPresenterBootstrap`, pause / round-results presenters |
@@ -155,6 +157,8 @@ Composition root: `MenuUiPresenterBootstrap` (registered in `MenuLifetimeScope`)
 ## Car creation
 
 `GameLifetimeScope` holds the player and bot prefabs, and `CarFactory` creates every car through that scope's container. The server calls it directly from `CarSpawner`. On clients, Netcode calls the prefab handlers the factory registers when PlayScene loads. Car components therefore receive input, audio, match state and effect pools before they awake, on every peer. The handlers are removed with the scene.
+
+The car root holds simulation and networking. Children hold presentation (`Effects`, `Visuals`, `Audio`), the body colliders (`Colliders`) and the hover points. Car scripts on one car reach each other through references assigned in the prefab.
 
 ## Prefabs (high level)
 
