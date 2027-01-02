@@ -4,8 +4,8 @@ using UnityEngine;
 /// <summary>
 /// Server-side sanity check for an owner-driven car. The server samples the replicated transform, rejects
 /// horizontal speeds above the car's cap and positions outside the play volume by sending the owner back to
-/// the last accepted position, and removes a client that keeps offending. Bots and the host's own car are
-/// exempt, since the host is the server.
+/// the last accepted position, and removes a client that keeps offending. The host's own
+/// car is exempt, since the host is the server, and bots do not carry this component.
 /// </summary>
 public class ServerMovementGuard : NetworkBehaviour
 {
@@ -48,7 +48,7 @@ public class ServerMovementGuard : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        // The server owns the host's car and every bot.
+        // The server owns the host's car.
         bool isServerCar = IsOwner;
         if (!IsServer || isServerCar)
         {
