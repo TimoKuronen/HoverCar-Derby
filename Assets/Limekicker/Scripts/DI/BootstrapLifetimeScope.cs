@@ -14,6 +14,7 @@ public class BootstrapLifetimeScope : LifetimeScope
         builder.Register<LocalPlayerProfile>(Lifetime.Singleton);
         builder.Register<GameSessionService>(Lifetime.Singleton);
         builder.Register<HostGameManager>(Lifetime.Singleton);
+        builder.Register<SessionExit>(Lifetime.Singleton);
         builder.Register<ClientGameManager>(Lifetime.Singleton);
         builder.Register<SessionFlow>(Lifetime.Singleton);
     }

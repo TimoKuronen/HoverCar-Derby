@@ -12,12 +12,14 @@ public class SessionFlow
 {
     private readonly HostGameManager hostGameManager;
     private readonly ClientGameManager clientGameManager;
+    private readonly SessionExit sessionExit;
     private readonly ExclusiveAction connecting = new ExclusiveAction();
 
-    public SessionFlow(HostGameManager hostGameManager, ClientGameManager clientGameManager)
+    public SessionFlow(HostGameManager hostGameManager, ClientGameManager clientGameManager, SessionExit sessionExit)
     {
         this.hostGameManager = hostGameManager;
         this.clientGameManager = clientGameManager;
+        this.sessionExit = sessionExit;
     }
 
     /// <summary>Raised when <see cref="IsBusy"/> changes. Listeners from a scene must unsubscribe with it.</summary>
@@ -74,16 +76,10 @@ public class SessionFlow
         return clientGameManager.QueryAvailableSessionsAsync(count);
     }
 
-    /// <summary>
-    /// Stops the network and loads the main menu at once; the task completes when the session is closed.
-    /// The host stops its server before the client side loads the menu.
-    /// </summary>
+    /// <summary>Stops the network and loads the main menu at once; the task completes when the session is closed.</summary>
     public Task LeaveAsync()
     {
-        Task hostShutdown = IsHosting ? hostGameManager.ShutdownAsync() : Task.CompletedTask;
-        Task clientDisconnect = clientGameManager.DisconnectAsync();
-
-        return Task.WhenAll(hostShutdown, clientDisconnect);
+        return sessionExit.LeaveAsync();
     }
 
     private async Task<bool> RunExclusiveAsync(Func<Task<bool>> action)

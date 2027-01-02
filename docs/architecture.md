@@ -75,9 +75,10 @@ flowchart TD
 | Name | Role |
 |------|------|
 | `GameManager` (PlayScene) | Match/race state machine; holds the replicated phase that `MatchFlow` writes on the server |
-| `ClientGameManager` | Client session: session join, disconnect |
+| `ClientGameManager` | Client session: sign-in, session join |
 | `HostGameManager` | Host session: session create (starts the host), scene load, lock |
-| `SessionFlow` | Session actions for the UI, on top of both managers |
+| `SessionExit` | End of a session and return to the menu, for host and client |
+| `SessionFlow` | Session actions for the UI, on top of the three above |
 
 ## Session actions
 
@@ -91,7 +92,7 @@ Services are injected; nothing looks up a session object. The UI uses `SessionFl
 | `JoinByCodeAsync(code)` | Join session by code |
 | `QueryAvailableAsync(count)` | List public sessions that are neither full nor locked |
 | `JoinByIdAsync(id)` | Join a listed session |
-| `LeaveAsync()` | Host shutdown or client disconnect to MainMenu; completes when the session is closed |
+| `LeaveAsync()` | Stop the network and load MainMenu, through `SessionExit`; completes when the session is closed |
 | `IsReady` | The player is signed in |
 | `IsBusy`, `BusyChanged` | A host or join is in progress; a second one is refused |
 | `HostJoinCode` | The join code while hosting |
@@ -105,9 +106,11 @@ Services are injected; nothing looks up a session object. The UI uses `SessionFl
 
 ### Session services
 
-`BootstrapLifetimeScope` is the root container and lives for the whole run. It owns `SessionFlow`, `HostGameManager`, `ClientGameManager`, the `GameSessionService` the managers share, and `LocalPlayerProfile`, which holds the player name and builds the identity sent to a host. The managers share one session service, so one game instance is in one session at a time. Creating or joining a session first waits until the previous one is closed.
+`BootstrapLifetimeScope` is the root container and lives for the whole run. It owns `SessionFlow`, `SessionExit`, `HostGameManager`, `ClientGameManager`, the `GameSessionService` the managers share, and `LocalPlayerProfile`, which holds the player name and builds the identity sent to a host. The managers share one session service, so one game instance is in one session at a time. Creating or joining a session first waits until the previous one is closed.
 
-`NetBootstrapLifetimeScope` injects `ClientGameManager` into `ApplicationController`, which signs the player in and loads the menu. `SignInView` shows the progress. When Unity Services or the sign-in fails, it shows a message and a retry button, and each retry runs the whole sign-in again.
+`SessionExit` is the one place that ends a session and loads the menu. It listens to `NetworkManager.OnClientStopped`, which Netcode raises once per stop on host and client, whatever the cause. A stop the game asked for (leaving, or cleaning up after a failed join) is silent. Any other stop, such as a lost connection, a kick or the host leaving, shows one notification, closes the session, releases the host's network server and loads the menu.
+
+`NetBootstrapLifetimeScope` injects `ClientGameManager` and `SessionExit` into `ApplicationController`, which signs the player in and loads the menu. `SignInView` shows the progress. When Unity Services or the sign-in fails, it shows a message and a retry button, and each retry runs the whole sign-in again.
 
 ## PlayScene menus
 
