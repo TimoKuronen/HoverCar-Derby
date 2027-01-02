@@ -3659,10 +3659,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 08421187555d2804ab715aa4a7f2b1c4, type: 2}
     - target: {fileID: -8266341070008308358, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
-      propertyPath: hopHeight
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8266341070008308358, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
       propertyPath: <CarData>k__BackingField
       value: 
       objectReference: {fileID: 11400000, guid: 08421187555d2804ab715aa4a7f2b1c4, type: 2}
@@ -3674,10 +3670,6 @@ PrefabInstance:
       propertyPath: damageManager
       value: 
       objectReference: {fileID: -7027664488542570481}
-    - target: {fileID: -7979957801431921888, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
-      propertyPath: cachedRigidbody
-      value: 
-      objectReference: {fileID: 3339160355487100961}
     - target: {fileID: -7979957801431921888, guid: 7e4a584875960cb48b2b0b6205b6dbcc, type: 3}
       propertyPath: carColorPainter
       value: 
